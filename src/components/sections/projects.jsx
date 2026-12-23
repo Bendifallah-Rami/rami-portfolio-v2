@@ -1,232 +1,219 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { ArrowUpRight, Github, ExternalLink } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ExternalLink, Github } from 'lucide-react';
 import Image from 'next/image';
 import Button from '../ui/Button';
-import CardSwap, { Card } from '../ui/CardSwap';
-import { allProjects, getPrimaryProjectImage, getProjectImages } from '../../data/projects';
+import CardSwap from '../ui/CardSwap';
+import Magnetic from '../motion/Magnetic';
+import Reveal from '../motion/Reveal';
+import SectionHeading from '../motion/SectionHeading';
+import { motionAllowed } from '../motion/motionAllowed';
+import { allProjects, getPrimaryProjectImage } from '../../data/projects';
+
+const AUTOPLAY_MS = 6500;
+const featured = allProjects.slice(0, 3);
+
+const hasLink = (url) => Boolean(url) && url !== '#';
+
+function TechList({ tech }) {
+  return (
+    <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+      {tech.map((name) => (
+        <li
+          key={name}
+          className="rounded-full bg-(--color-accent)/15 px-3 py-1 text-sm font-medium text-(--color-accent)"
+        >
+          {name}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ProjectLinks({ project }) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {hasLink(project.demoUrl) && (
+        <Button href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="px-5 py-3">
+          Live Demo
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      )}
+      {hasLink(project.codeUrl) && (
+        <a
+          href={project.codeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-xl border border-(--color-border) px-5 py-3 text-sm font-bold text-white transition-colors duration-300 [font-family:var(--font-display)] hover:border-(--color-coral)"
+        >
+          Source Code
+          <Github className="h-4 w-4" aria-hidden="true" />
+        </a>
+      )}
+    </div>
+  );
+}
 
 export default function Projects() {
-  const firstThreeProjects = useMemo(() => allProjects.slice(0, 3), []);
-  const [desktopFrontCardIndex, setDesktopFrontCardIndex] = useState(0);
-  const activeDesktopProject = firstThreeProjects[desktopFrontCardIndex] ?? firstThreeProjects[0];
+  const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const showcaseRef = useRef(null);
+  const running = inView && !paused;
+  const project = featured[active];
+
+  // Autoplay only while the showcase is on screen and nobody is interacting with it.
+  useEffect(() => {
+    if (!motionAllowed()) return undefined;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      threshold: 0.35,
+    });
+    io.observe(showcaseRef.current);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!running) return undefined;
+    const timer = setTimeout(
+      () => setActive((current) => (current + 1) % featured.length),
+      AUTOPLAY_MS
+    );
+    return () => clearTimeout(timer);
+  }, [running, active]);
 
   return (
     <section
       id="projects"
-      className="relative py-16 md:py-24 [font-family:var(--font-body)]"
+      className="relative overflow-x-clip py-16 md:py-24 [font-family:var(--font-body)]"
     >
-      <div className="pointer-events-none absolute top-0 right-0 h-72 w-72 rounded-full bg-(--color-accent)/10 blur-[110px]" />
-      <div className="pointer-events-none absolute bottom-20 -left-20 h-96 w-96 rounded-full bg-(--color-accent)/5 blur-[120px]" />
+      <div className="glow -right-32 top-0 h-[38rem] w-[38rem]" />
+      <div className="glow glow-coral -left-52 bottom-0 h-[34rem] w-[34rem]" />
 
-      <div className="container mx-auto px-6 relative">
-        <div className="mb-16 max-w-2xl">
-          <h2 className="m-0 mb-6 leading-none [font-family:var(--font-display)] text-[clamp(2.2rem,5vw,4.5rem)] font-black tracking-[-0.03em] text-white">
-            FEATURED <span className="text-(--color-accent)">PROJECTS</span>
-          </h2>
-          <p className="m-0 max-w-[58ch] text-[1.05rem] leading-[1.8] text-(--color-muted)">
-            A selection of my recent work showcasing full-stack development,
-            modern architecture, and user-focused design.
-          </p>
-        </div>
+      <div className="container relative mx-auto px-6">
+        <SectionHeading lead="FEATURED" accent="PROJECTS">
+          A selection of my recent work showcasing full-stack development, modern architecture, and
+          user-focused design.
+        </SectionHeading>
 
-        <div className="mb-14 hidden grid-cols-12 items-center gap-10 lg:grid">
-          <div className="lg:col-span-5">
-            <p className="mb-6 text-sm text-(--color-muted)">
-              Click any card to bring it to the front.
-            </p>
-
-            {activeDesktopProject && (
-              <div className="rounded-2xl border border-(--color-border)/40 bg-(--color-surface)/30 p-6 lg:p-7">
-                <p className="text-xs uppercase tracking-[0.18em] text-(--color-accent)">
-                  Now Showing
-                </p>
-                <h3 className="mt-2 text-3xl font-black text-white [font-family:var(--font-display)]">
-                  {activeDesktopProject.title}
+        {/* Desktop showcase */}
+        <div
+          ref={showcaseRef}
+          className="mb-16 hidden grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center gap-12 lg:grid xl:gap-16"
+          onPointerEnter={() => setPaused(true)}
+          onPointerLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        >
+          <div>
+            <div className="min-h-96">
+              <div key={project.id} className="swap-in flex flex-col gap-6">
+                <h3 className="m-0 text-4xl font-black tracking-[-0.03em] text-white [font-family:var(--font-display)] xl:text-5xl">
+                  {project.title}
                 </h3>
-                <p className="mt-3 max-w-[62ch] text-(--color-muted)">
-                  {activeDesktopProject.detailedDescription ?? activeDesktopProject.description}
+                <p className="m-0 max-w-[52ch] text-[1.05rem] leading-[1.8] text-(--color-muted)">
+                  {project.detailedDescription ?? project.description}
                 </p>
-
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {activeDesktopProject.tech.map(tech => (
-                    <span
-                      key={tech}
-                      className="rounded-full bg-(--color-accent)/20 px-3 py-1 text-sm text-(--color-accent)"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {activeDesktopProject.demoUrl !== '#' && (
-                    <a
-                      href={activeDesktopProject.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg bg-(--color-accent) px-5 py-3 font-semibold text-black transition-opacity hover:opacity-90"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                      Live Demo
-                    </a>
-                  )}
-                  {activeDesktopProject.codeUrl !== '#' && (
-                    <a
-                      href={activeDesktopProject.codeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg border border-(--color-accent) px-5 py-3 font-semibold text-(--color-accent) transition-colors hover:bg-(--color-accent)/10"
-                    >
-                      <Github className="h-4 w-4" />
-                      Source Code
-                    </a>
-                  )}
-                </div>
+                <TechList tech={project.tech} />
+                <ProjectLinks project={project} />
               </div>
-            )}
-          </div>
+            </div>
 
-          <div className="relative min-h-120 lg:col-span-7">
-            <CardSwap
-              width={700}
-              height={540}
-              cardDistance={170}
-              verticalDistance={100}
-              delay={6500}
-              pauseOnHover
-              skewAmount={3}
-              onCardClick={setDesktopFrontCardIndex}
-              onOrderChange={setDesktopFrontCardIndex}
-              containerClassName="absolute right-0 top-1/2 translate-x-[10%] -translate-y-1/2 perspective-[1500px] overflow-visible"
-            >
-              {firstThreeProjects.map((project) => {
-                const projectImages = getProjectImages(project);
-                const primaryProjectImage = getPrimaryProjectImage(project);
-
+            {/* Selector; the active bar fills over the autoplay interval */}
+            <div className="mt-8 grid grid-cols-3 gap-4">
+              {featured.map((item, index) => {
+                const isActive = index === active;
                 return (
-                <Card key={project.id} customClass="cursor-pointer overflow-hidden shadow-2xl">
-                  <div className="h-full w-full rounded-2xl border border-(--color-border)/40 bg-(--color-surface)/92 overflow-hidden">
-                    <div className="relative h-4/5 w-full overflow-hidden bg-(--color-surface)/40">
-                      {primaryProjectImage && primaryProjectImage !== '/Card - Element-desktop.png' ? (
-                        <Image
-                          src={primaryProjectImage}
-                          alt={project.title}
-                          fill
-                          sizes="(max-width: 1024px) 100vw, 42vw"
-                          className="object-cover transition-transform duration-500 hover:scale-105"
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActive(index)}
+                    aria-pressed={isActive}
+                    className={`pb-2 text-left text-sm font-semibold transition-colors duration-300 ${
+                      isActive ? 'text-white' : 'text-(--color-muted) hover:text-white'
+                    }`}
+                  >
+                    <span className="mb-3 block h-0.75 overflow-hidden rounded-full bg-(--color-border)">
+                      {isActive && (
+                        <span
+                          key={String(running)}
+                          className="block h-full origin-left rounded-full bg-(--color-coral)"
+                          style={
+                            running
+                              ? { animation: `fill-x ${AUTOPLAY_MS}ms linear both` }
+                              : undefined
+                          }
                         />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <span className="text-(--color-accent) text-xs font-mono">IMAGE</span>
-                        </div>
                       )}
-
-                      {projectImages.length > 1 && (
-                        <span className="absolute left-3 top-3 rounded-md border border-(--color-border)/80 bg-(--color-surface)/88 px-2 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-white  shadow-[0_4px_12px_rgba(0,0,0,0.2)] backdrop-blur-sm">
-                          {projectImages.length} Photos
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex h-1/5 flex-col justify-between p-3">
-                      <div>
-                        <h3 className="text-xl font-bold text-white line-clamp-1">{project.title}</h3>
-                        <p className="mt-2 text-sm text-(--color-muted) line-clamp-2">{project.description}</p>
-                      </div>
-
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {project.tech.slice(0, 3).map(tech => (
-                          <span
-                            key={tech}
-                            className="rounded-full bg-(--color-accent)/20 px-2.5 py-1 text-xs text-(--color-accent)"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </Card>
+                    </span>
+                    {item.title}
+                  </button>
                 );
               })}
-            </CardSwap>
+            </div>
           </div>
-        </div>
 
-        <div className="mb-5 text-sm text-(--color-muted) lg:hidden">
-          Swipe to preview featured projects.
-        </div>
-
-        <div className="-mx-6 mb-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 lg:hidden">
-          {firstThreeProjects.map((project) => {
-            const projectImages = getProjectImages(project);
-            const primaryProjectImage = getPrimaryProjectImage(project);
-
-            return (
-            <article
-              key={project.id}
-              className="group relative w-[84%] shrink-0 snap-center rounded-2xl border border-(--color-border)/40 bg-(--color-surface)/30 text-left transition-all duration-300 sm:w-[68%]"
+          <Reveal variant="scale">
+            <CardSwap
+              active={active}
+              onSelect={setActive}
+              className="aspect-6/5 w-full"
+              cardProps={(index) => ({
+                'aria-label': `Show ${featured[index].title}`,
+                'data-cursor': index === active ? undefined : 'Show',
+              })}
             >
-              <div className="relative h-44 w-full overflow-hidden rounded-t-2xl bg-black">
-                {primaryProjectImage && primaryProjectImage !== '/Card - Element-desktop.png' ? (
+              {featured.map((item) => (
+                <Image
+                  key={item.id}
+                  src={getPrimaryProjectImage(item)}
+                  alt={`${item.title} preview`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  className="object-cover"
+                />
+              ))}
+            </CardSwap>
+          </Reveal>
+        </div>
+
+        {/* Mobile and tablet: swipeable cards */}
+        <div className="-mx-6 mb-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-3 [scrollbar-width:none] lg:hidden">
+          {featured.map((item, index) => (
+            <Reveal key={item.id} delay={index * 90} className="w-[86%] shrink-0 snap-center sm:w-[62%]">
+              <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-(--color-border) bg-(--color-surface)/70">
+                <div className="relative aspect-16/10 w-full overflow-hidden bg-black">
                   <Image
-                    src={primaryProjectImage}
-                    alt={project.title}
+                    src={getPrimaryProjectImage(item)}
+                    alt={`${item.title} preview`}
                     fill
-                    sizes="(max-width: 640px) 84vw, 68vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    sizes="(max-width: 640px) 86vw, 62vw"
+                    className="object-cover"
                   />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-(--color-accent) text-xs font-mono">IMAGE</span>
-                  </div>
-                )}
-
-                {projectImages.length > 1 && (
-                  <span className="absolute left-3 top-3 rounded-md border border-(--color-border)/80 bg-(--color-surface)/88 px-2 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-white shadow-[0_4px_12px_rgba(0,0,0,0.2)] backdrop-blur-sm">
-                    {projectImages.length} Photos
-                  </span>
-                )}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-black/80 to-transparent" />
-              </div>
-
-              <div className="space-y-2 p-4">
-                <h3 className="text-base font-semibold text-white line-clamp-1">{project.title}</h3>
-                <p className="text-sm text-(--color-muted) line-clamp-2">{project.description}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {project.tech.slice(0, 2).map(tech => (
-                    <span
-                      key={tech}
-                      className="rounded-full bg-(--color-accent)/20 px-2.5 py-1 text-xs text-(--color-accent)"
-                    >
-                      {tech}
-                    </span>
-                  ))}
                 </div>
-              </div>
-            </article>
-            );
-          })}
+                <div className="flex flex-1 flex-col gap-4 p-5">
+                  <h3 className="m-0 text-xl font-extrabold tracking-[-0.02em] text-white [font-family:var(--font-display)]">
+                    {item.title}
+                  </h3>
+                  <p className="m-0 text-[0.95rem] leading-[1.7] text-(--color-muted)">{item.description}</p>
+                  <TechList tech={item.tech.slice(0, 3)} />
+                  <div className="mt-auto pt-2">
+                    <ProjectLinks project={item} />
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+          ))}
         </div>
 
-        <div className="mb-10 lg:hidden" />
-
-        <div className="flex justify-center">
-          <Button
-            href="/projects"
-            className="inline-flex items-center gap-2 text-sm"
-            style={{
-              fontFamily: 'var(--font-display)',
-              backgroundColor: 'var(--color-accent)',
-              color: 'var(--color-ink)',
-            }}
-          >
-            View All Projects
-            <ArrowUpRight className="h-4 w-4" />
-          </Button>
-        </div>
+        <Reveal className="flex justify-center">
+          <Magnetic>
+            <Button href="/projects">
+              View All Projects
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </Magnetic>
+        </Reveal>
       </div>
     </section>
   );

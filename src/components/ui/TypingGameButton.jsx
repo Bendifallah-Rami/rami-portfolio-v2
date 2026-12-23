@@ -10,7 +10,7 @@ export default function TypingGameButton() {
       title="Play Typing Tower Defense"
       className="typing-game-btn"
     >
-      {/* Outer slow dashed ring — gold */}
+      {/* Outer slow dashed ring — lime to coral */}
       <svg
         className="typing-game-btn__ring"
         viewBox="0 0 72 72"
@@ -27,7 +27,7 @@ export default function TypingGameButton() {
         <defs>
           <linearGradient id="tgb-grad-a" x1="0" y1="0" x2="72" y2="72" gradientUnits="userSpaceOnUse">
             <stop offset="0%"   stopColor="#BDFA5C" />
-            <stop offset="55%"  stopColor="#FFD166" />
+            <stop offset="55%"  stopColor="#FF9B8A" />
             <stop offset="100%" stopColor="#BDFA5C" />
           </linearGradient>
         </defs>
@@ -50,7 +50,7 @@ export default function TypingGameButton() {
         />
         <defs>
           <linearGradient id="tgb-grad-b" x1="72" y1="0" x2="0" y2="72" gradientUnits="userSpaceOnUse">
-            <stop offset="0%"   stopColor="#FFD166" />
+            <stop offset="0%"   stopColor="#FF9B8A" />
             <stop offset="100%" stopColor="#BDFA5C" />
           </linearGradient>
         </defs>

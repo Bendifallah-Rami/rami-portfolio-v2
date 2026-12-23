@@ -1,7 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import * as LucideIcons from 'lucide-react';
+import {
+  Accessibility,
+  Database,
+  Eye,
+  GitBranch,
+  Grid3x3,
+  Handshake,
+  Lock,
+  MonitorPlay,
+  Star,
+  Zap,
+} from 'lucide-react';
+
+// Named imports: `import * as` pulled every Lucide icon into the bundle.
+const icons = { Accessibility, Database, Eye, GitBranch, Grid3x3, Handshake, Lock, MonitorPlay, Zap };
 
 const darkenColor = (hex, percent) => {
   let color = hex.startsWith('#') ? hex.slice(1) : hex;
@@ -21,7 +35,7 @@ const darkenColor = (hex, percent) => {
   return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
 };
 
-const Folder = ({ color = '#5227FF', size = 1, items = [], className = '' }) => {
+const Folder = ({ color = '#FF9B8A', size = 1, items = [], className = '', label = 'folder' }) => {
   const maxItems = 3;
   const papers = items.slice(0, maxItems);
   while (papers.length < maxItems) {
@@ -82,14 +96,13 @@ const Folder = ({ color = '#5227FF', size = 1, items = [], className = '' }) => 
     return '';
   };
 
-  const getIconByName = (iconName) => {
-    return LucideIcons[iconName] || LucideIcons.Star;
-  };
-
   return (
     <div style={scaleStyle} className={className}>
-      <div
-        className={`group relative transition-all duration-200 ease-in cursor-pointer ${
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={`${open ? 'Close' : 'Open'} ${label}`}
+        className={`group relative block rounded-xl transition-transform duration-500 ease-(--ease-default) ${
           !open ? 'hover:-translate-y-2' : ''
         }`}
         style={{
@@ -117,14 +130,14 @@ const Folder = ({ color = '#5227FF', size = 1, items = [], className = '' }) => 
               : undefined;
 
             const paperColor = i === 0 ? paper1 : i === 1 ? paper2 : paper3;
-            const IconComponent = item && item.icon ? getIconByName(item.icon) : null;
+            const IconComponent = item && item.icon ? icons[item.icon] || Star : null;
 
             return (
               <div
                 key={i}
                 onMouseMove={e => handlePaperMouseMove(e, i)}
                 onMouseLeave={e => handlePaperMouseLeave(e, i)}
-                className={`absolute z-20 bottom-[10%] left-1/2 transition-all duration-300 ease-in-out ${
+                className={`absolute z-20 bottom-[10%] left-1/2 transition-transform duration-500 ease-(--ease-default) ${
                   !open ? 'transform -translate-x-1/2 translate-y-[10%] group-hover:translate-y-0' : 'hover:scale-110'
                 } ${sizeClasses}`}
                 style={{
@@ -136,12 +149,14 @@ const Folder = ({ color = '#5227FF', size = 1, items = [], className = '' }) => 
                   justifyContent: 'center',
                   flexDirection: 'column',
                   gap: '8px',
-                  padding: '12px'
+                  padding: '12px',
+                  overflow: 'hidden'
                 }}
               >
                 {IconComponent && (
                   <div style={{ 
-                    transition: 'all 0.3s ease',
+                    transition: 'opacity 0.3s ease',
+                    opacity: open ? 1 : 0
                   }}>
                     <IconComponent 
                       size={32} 
@@ -160,7 +175,9 @@ const Folder = ({ color = '#5227FF', size = 1, items = [], className = '' }) => 
                     color: i === 0 ? '#666' : i === 1 ? '#555' : '#333',
                     textAlign: 'center',
                     lineHeight: '1.2',
-                    maxWidth: '100%'
+                    maxWidth: '100%',
+                    transition: 'opacity 0.3s ease',
+                    opacity: open ? 1 : 0
                   }}>
                     {item.name.split(' ')[0]}
                   </span>
@@ -169,7 +186,7 @@ const Folder = ({ color = '#5227FF', size = 1, items = [], className = '' }) => 
             );
           })}
           <div
-            className={`absolute z-30 w-full h-full origin-bottom transition-all duration-300 ease-in-out ${
+            className={`absolute z-30 w-full h-full origin-bottom transition-transform duration-500 ease-(--ease-default) ${
               !open ? 'group-hover:transform-[skew(15deg)_scaleY(0.6)]' : ''
             }`}
             style={{
@@ -179,7 +196,7 @@ const Folder = ({ color = '#5227FF', size = 1, items = [], className = '' }) => 
             }}
           ></div>
           <div
-            className={`absolute z-30 w-full h-full origin-bottom transition-all duration-300 ease-in-out ${
+            className={`absolute z-30 w-full h-full origin-bottom transition-transform duration-500 ease-(--ease-default) ${
               !open ? 'group-hover:transform-[skew(-15deg)_scaleY(0.6)]' : ''
             }`}
             style={{
@@ -189,7 +206,7 @@ const Folder = ({ color = '#5227FF', size = 1, items = [], className = '' }) => 
             }}
           ></div>
         </div>
-      </div>
+      </button>
     </div>
   );
 };

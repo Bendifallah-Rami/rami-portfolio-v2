@@ -1,8 +1,9 @@
-'use client';
-
 import { ArrowUpRight, Database, Layers3, ServerCog } from 'lucide-react';
 import Button from '../ui/Button';
 import Folder from '../ui/Folder';
+import Magnetic from '../motion/Magnetic';
+import Reveal from '../motion/Reveal';
+import SectionHeading from '../motion/SectionHeading';
 import { services } from '../../data/services';
 
 const iconMap = {
@@ -11,104 +12,62 @@ const iconMap = {
   Layers3,
 };
 
-const serviceColors = {
-  'api-engineering': '#4169E1',
-  'database-design': '#7C3AED',
-  'fullstack-delivery': '#06B6D4',
-};
-
 export default function Services() {
   return (
-    <section
-      id="services"
-      className="relative py-16 md:py-24 [font-family:var(--font-body)]"
-    >
-      <div className="pointer-events-none absolute top-10 -left-10 h-72 w-72 rounded-full bg-(--color-accent)/10 blur-[110px]" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-64 w-64 rounded-full bg-(--color-accent)/10 blur-[100px]" />
+    <section id="services" className="relative py-16 md:py-24 [font-family:var(--font-body)]">
+      <div className="glow glow-coral -left-52 top-1/3 h-[36rem] w-[36rem]" />
+      <div className="glow -right-48 bottom-0 h-[32rem] w-[32rem]" />
 
-      <div className="container mx-auto px-6">
-        <div className="mb-14 max-w-4xl">
-          <h2 className="m-0 mb-6 leading-none [font-family:var(--font-display)] text-[clamp(2.2rem,5vw,4.5rem)] font-black tracking-[-0.03em] text-white">
-            MY <span className="text-(--color-accent)">SERVICES</span>
-          </h2>
-          <p className="m-0 max-w-[58ch] text-[1.05rem] leading-[1.8] text-(--color-muted)">
-            I provide focused development services that help products move from idea to production with
-            strong architecture, clean code, and polished user experience.
-          </p>
-        </div>
+      <div className="container relative mx-auto px-6">
+        <SectionHeading lead="MY" accent="SERVICES">
+          I provide focused development services that help products move from idea to production with
+          strong architecture, clean code, and polished user experience.
+        </SectionHeading>
 
-        <div className="grid gap-6 sm:gap-8 md:grid-cols-3 lg:gap-10">
-          {services.map((service) => {
+        <div className="grid gap-6 md:grid-cols-3">
+          {services.map((service, index) => {
             const Icon = iconMap[service.icon] || ServerCog;
-            const folderColor = serviceColors[service.id] || '#5227FF';
 
             return (
-              <article
-                key={service.id}
-                className="group relative rounded-3xl border border-(--color-border) bg-(--color-surface)/40 p-8 backdrop-blur-sm transition-[transform,background-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:bg-(--color-surface)/60 hover:shadow-[0_18px_42px_rgba(0,0,0,0.34)]"
-              >
-                {/* Interactive Folder - Center Top */}
-                <div className="mb-8 flex justify-center pt-4">
-                  <Folder
-                    color={folderColor}
-                    size={1.2}
-                    items={service.details}
-                  />
-                </div>
-
-                {/* Service Icon */}
-                <div className="mb-6 flex justify-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-(--color-accent)/15 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:bg-(--color-accent)/25 group-hover:scale-110">
-                    <Icon className="h-7 w-7 text-(--color-accent) transition-all duration-300 group-hover:scale-110 group-hover:text-white" />
+              <Reveal key={service.id} delay={index * 110} className="h-full">
+                <article
+                  className="spot-card group flex h-full flex-col overflow-hidden rounded-3xl border border-(--color-border) bg-(--color-surface)/60 transition-transform duration-500 ease-(--ease-default) hover:-translate-y-1.5"
+                  style={{ '--spot': 'var(--color-coral)' }}
+                >
+                  <div className="flex h-56 items-end justify-center border-b border-(--color-border) bg-(--color-dark)/45 pb-10">
+                    <Folder size={1.2} items={service.details} label={`${service.title} folder`} />
                   </div>
-                </div>
 
-                {/* Service Title */}
-                <h3 className="mb-3 text-center [font-family:var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-white transition-colors duration-300 group-hover:text-(--color-accent)">
-                  {service.title}
-                </h3>
+                  <div className="flex flex-1 flex-col p-6 lg:p-8">
+                    <h3 className="m-0 flex items-center gap-3 text-xl font-extrabold tracking-[-0.02em] text-white [font-family:var(--font-display)] lg:text-2xl">
+                      <Icon className="h-6 w-6 shrink-0 text-(--color-accent)" aria-hidden="true" />
+                      {service.title}
+                    </h3>
+                    <p className="m-0 mt-4 leading-[1.7] text-(--color-muted)">{service.summary}</p>
 
-                {/* Service Summary */}
-                <p className="mb-6 text-center text-sm leading-[1.8] text-(--color-muted) transition-colors duration-300 group-hover:text-white/80">
-                  {service.summary}
-                </p>
-
-                {/* Details List - Below Folder */}
-                <div className="rounded-2xl border border-transparent bg-(--color-surface)/30 p-4 transition-all duration-300 group-hover:border-(--color-accent)/20 group-hover:bg-(--color-surface)/45">
-                  <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-(--color-accent) opacity-70">
-                    What&apos;s included:
-                  </p>
-                  <ul className="m-0 list-none space-y-2 p-0">
-                    {service.details.map((detail) => {
-                      const detailText = typeof detail === 'string' ? detail : detail.name;
-                      return (
-                        <li key={detailText} className="flex items-start gap-2 text-xs leading-[1.6] text-(--color-muted) transition-colors duration-300 group-hover:text-white/85">
-                          <span className="mt-1 inline-block h-1 w-1 shrink-0 rounded-full bg-(--color-accent) transition-transform duration-300 group-hover:scale-125" />
-                          <span>{detailText}</span>
+                    <ul className="m-0 mt-6 list-none space-y-3 border-t border-(--color-border) p-0 pt-6">
+                      {service.details.map(({ name }) => (
+                        <li key={name} className="flex gap-3 text-sm leading-[1.6] text-(--color-muted)">
+                          <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-(--color-coral)" />
+                          {name}
                         </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </article>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              </Reveal>
             );
           })}
         </div>
 
-        <div className="mt-14 flex justify-center">
-          <Button
-            href="/services"
-            className="inline-flex items-center gap-2 text-sm"
-            style={{
-              fontFamily: 'var(--font-display)',
-              backgroundColor: 'var(--color-accent)',
-              color: 'var(--color-ink)',
-            }}
-          >
-            Explore Services Page
-            <ArrowUpRight className="h-4 w-4" />
-          </Button>
-        </div>
+        <Reveal className="mt-14 flex justify-center">
+          <Magnetic>
+            <Button href="/services">
+              Explore Services Page
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </Magnetic>
+        </Reveal>
       </div>
     </section>
   );

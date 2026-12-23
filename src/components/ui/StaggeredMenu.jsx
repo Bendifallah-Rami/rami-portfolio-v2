@@ -26,7 +26,6 @@ export default function StaggeredMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [textLines, setTextLines] = useState(['Menu', 'Close']);
-  const [isInitialized, setIsInitialized] = useState(false);
 
   const openRef = useRef(false);
 
@@ -49,13 +48,10 @@ export default function StaggeredMenu({
 
   const toggleBtnRef = useRef(null);
   const busyRef = useRef(false);
+  const headerRef = useRef(null);
 
   // Sync actual viewport height on mobile to handle browser UI bars
   useEffect(() => {
-    // Ensure menu stays closed on page load
-    openRef.current = false;
-    setOpen(false);
-    
     const syncViewportHeight = () => {
       if (typeof window !== 'undefined') {
         const isMobile = window.innerWidth <= 1024;
@@ -85,8 +81,6 @@ export default function StaggeredMenu({
   }, []);
 
   useLayoutEffect(() => {
-    setIsInitialized(false);
-
     const ctx = gsap.context(() => {
       const panel = panelRef.current;
       const preContainer = preLayersRef.current;
@@ -105,7 +99,9 @@ export default function StaggeredMenu({
       preLayerElsRef.current = preLayers;
 
       const offscreen = position === 'left' ? -100 : 100;
+      // The markup starts `invisible` so the panel can't flash before it is moved off-screen.
       gsap.set([panel, ...preLayers], { xPercent: offscreen });
+      gsap.set([panel, preContainer], { visibility: 'visible' });
 
       gsap.set(topLine, { y: -5, rotate: 0, transformOrigin: '50% 50%' });
       gsap.set(middleLine, { y: 0, opacity: 1, scaleX: 1, transformOrigin: '50% 50%' });
@@ -118,13 +114,9 @@ export default function StaggeredMenu({
         gsap.set(toggleBtnRef.current, { color: menuButtonColor });
       }
 
-      setIsInitialized(true);
     });
 
-    return () => {
-      setIsInitialized(false);
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, [menuButtonColor, position]);
 
   const buildOpenTimeline = useCallback(() => {
@@ -448,6 +440,27 @@ export default function StaggeredMenu({
     return () => document.removeEventListener('keydown', handleEscape);
   }, [closeMenu, open]);
 
+  // Header: solid once scrolled, slides away on the way down, returns on the way up.
+  useEffect(() => {
+    let lastY = window.scrollY;
+
+    const onScroll = () => {
+      const header = headerRef.current;
+      const y = window.scrollY;
+      if (!header) return;
+
+      header.toggleAttribute('data-scrolled', y > 24);
+      if (Math.abs(y - lastY) > 6) {
+        header.toggleAttribute('data-hidden', y > lastY && y > 320 && !openRef.current);
+        lastY = y;
+      }
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const panelPositionClass = position === 'left' ? 'left-0' : 'right-0';
   const preLayerPositionClass = position === 'left' ? 'left-0' : 'right-0';
   return (
@@ -468,8 +481,7 @@ export default function StaggeredMenu({
       >
         <div
           ref={preLayersRef}
-          className={`sm-prelayers pointer-events-none absolute top-0 bottom-0 ${preLayerPositionClass} z-5`}
-          style={{ visibility: isInitialized ? 'visible' : 'hidden' }}
+          className={`sm-prelayers pointer-events-none absolute top-0 bottom-0 ${preLayerPositionClass} z-5 invisible`}
           aria-hidden="true"
         >
           {(colors && colors.length ? colors.slice(0, 4) : ['#1e1e22', '#35353c'])
@@ -488,20 +500,23 @@ export default function StaggeredMenu({
         </div>
 
         <header
-          className="staggered-menu-header pointer-events-auto absolute top-0 left-0 z-20 flex w-full items-center justify-between bg-transparent p-5 sm:p-[2em] sm:py-2"
+          ref={headerRef}
+          className="staggered-menu-header pointer-events-auto absolute top-0 left-0 z-20 flex w-full items-center justify-between bg-transparent px-5 py-2 sm:px-[2em]"
           aria-label="Main navigation header"
         >
-          <div className="sm-logo pointer-events-auto flex select-none items-center" aria-label="Logo">
+          <a href="#home" className="sm-logo flex select-none items-center gap-3" aria-label="Back to top">
             <Image
               src={logoUrl || '/logo.png'}
-              alt="Logo"
+              alt=""
               className="sm-logo-img block object-contain"
-              width={1100}
-              height={3200}
-              style={{ width: '100%', height: '60px' }}
-              priority
+              width={56}
+              height={56}
+              loading="eager"
             />
-          </div>
+            <span className="hidden text-sm font-extrabold tracking-[-0.01em] text-white [font-family:var(--font-display)] sm:block">
+              Rami Bendifallah
+            </span>
+          </a>
 
           <button
             ref={toggleBtnRef}
@@ -549,12 +564,12 @@ export default function StaggeredMenu({
         <aside
           id="staggered-menu-panel"
           ref={panelRef}
-          className={`staggered-menu-panel pointer-events-auto absolute top-0 ${panelPositionClass} z-10 flex h-full flex-col overflow-hidden border-l border-(--color-border) bg-(--color-surface)/95 p-[5rem_1.7rem_1.6rem_1.7rem] backdrop-blur-md`}
+          className={`staggered-menu-panel pointer-events-auto absolute top-0 ${panelPositionClass} invisible z-10 flex h-full flex-col overflow-hidden border-l border-(--color-border) bg-(--color-surface)/95 p-[5rem_1.7rem_1.6rem_1.7rem] backdrop-blur-md`}
           style={{
             WebkitBackdropFilter: 'blur(12px)',
-            visibility: isInitialized ? 'visible' : 'hidden',
           }}
-          aria-hidden={!open}
+          inert={!open}
+          data-lenis-prevent
         >
           <div className="sm-panel-inner flex flex-1 flex-col gap-4">
             <ul
@@ -630,6 +645,31 @@ export default function StaggeredMenu({
 }
 .sm-scope .staggered-menu-header > * {
   pointer-events: auto;
+}
+.sm-scope .staggered-menu-header {
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The backdrop sits on ::before: a filter on the header itself would nest inside the toggle's own blur */
+.sm-scope .staggered-menu-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-nav-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-border);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.sm-scope .staggered-menu-header[data-scrolled]::before {
+  opacity: 1;
+}
+.sm-scope .staggered-menu-wrapper[data-open] .staggered-menu-header::before {
+  opacity: 0;
+}
+.sm-scope .staggered-menu-wrapper:not([data-open]) .staggered-menu-header[data-hidden]:not(:focus-within) {
+  transform: translateY(-105%);
 }
 .sm-scope .sm-logo {
   display: flex;
@@ -713,6 +753,9 @@ export default function StaggeredMenu({
   padding: 5rem 1.7rem 1.6rem 1.7rem;
   overflow: hidden;
   border-left: 1px solid var(--color-border);
+}
+/* Only while open: off-screen, the shadow still darkened the right edge of the page */
+.sm-scope .staggered-menu-wrapper[data-open] .staggered-menu-panel {
   box-shadow: -24px 0 56px var(--menu-panel-shadow);
 }
 .sm-scope .sm-prelayers {
@@ -823,7 +866,8 @@ export default function StaggeredMenu({
   }
 
   .sm-scope .staggered-menu-panel {
-    padding: 4.8rem 1.2rem calc(1.25rem + env(safe-area-inset-bottom)) 1.2rem;
+    /* Bottom room for the floating theme and game buttons */
+    padding: 4.8rem 1.2rem calc(5.5rem + env(safe-area-inset-bottom)) 1.2rem;
   }
 }
 
@@ -843,13 +887,11 @@ export default function StaggeredMenu({
 
   .sm-scope .sm-panel-list {
     flex: 1;
-    justify-content: space-between;
-    max-height: 70%;
+    justify-content: center;
   }
 
   .sm-scope .sm-panel-item {
-    padding: 1rem 0.7rem;
-    margin-bottom: 20rem;
+    padding: 0.7rem;
   }
 }
       `}</style>
