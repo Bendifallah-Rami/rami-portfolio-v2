@@ -1,0 +1,265 @@
+/* One solid block holding one text, always as large as the block allows. White on the dark
+   theme and navy on the light one, so it stands apart from the lime hero above it. */
+.about {
+  position: relative;
+  padding: clamp(4rem, 9vw, 7rem) clamp(1.25rem, 6vw, 5.5rem);
+  font-family: var(--font-body);
+}
+
+.about-head,
+.about-frame {
+  max-width: 79rem;
+  margin-inline: auto;
+}
+
+.about-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+/* Words of the title that change with the bar rise in like the rest of the headings do */
+[data-motion='on'] .about-head .word-mask > span {
+  animation: about-rise 700ms var(--ease-default) calc(var(--i) * 50ms) backwards;
+}
+
+@keyframes about-rise {
+  from { transform: translate3d(0, 115%, 0) rotate(5deg); }
+}
+
+.about-block {
+  display: flex;
+  height: clamp(26rem, 100svh - 26.5rem, 34rem); /* on phones the bar stays above the floating buttons */
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem 0.75rem 0.75rem;
+  border-radius: 1.75rem;
+  background: var(--color-white);
+  color: var(--color-dark);
+}
+
+/* The clip is on the child: a fully clipped element never counts as intersecting */
+[data-motion='on'] .about-block {
+  clip-path: inset(0 round 1.75rem);
+  transition: clip-path 1100ms cubic-bezier(0.65, 0, 0.15, 1);
+}
+
+[data-motion='on'] .about-frame:not([data-shown]) .about-block {
+  clip-path: inset(100% 0 0 0 round 1.75rem);
+}
+
+.about-box {
+  flex: 1;
+  min-height: 0;
+  margin-inline: 0.75rem;
+}
+
+.about-text {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem; /* until it is fitted */
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+/* The reduced-motion rule in globals.css gives everything a 0.01ms transition, which would make
+   the type size lag behind while it is being fitted */
+.about-text,
+.about-text * {
+  transition: none !important;
+}
+
+.about-word {
+  position: relative;
+  display: inline-block;
+  transform-origin: left top;
+  white-space: nowrap;
+}
+
+/* What the last step added, marked like with a highlighter */
+.about-text [data-new] {
+  color: #12141D;
+}
+
+.about-text [data-new] .about-word::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.03em -0.14em;
+  border-radius: 0.03em;
+  background: var(--color-accent);
+}
+
+.about-text a,
+.about-text a:is(:hover, :focus) {
+  color: inherit;
+}
+
+.about-text a .about-word::after {
+  content: '';
+  position: absolute;
+  right: -0.24em;
+  bottom: 0.07em;
+  left: 0;
+  height: 0.065em;
+  background: currentColor;
+  transition: background-color 250ms ease;
+}
+
+.about-text a .about-word:is(:last-child, [data-line-end])::after {
+  right: 0;
+}
+
+@media (hover: hover) {
+  .about-text a:hover .about-word::after {
+    background: var(--color-coral);
+  }
+}
+
+/* ── The bar ── */
+.about-control {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.about-time {
+  margin: 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.about-time b {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-bar {
+  --knob: 3.5rem;
+  --pos: calc(var(--knob) / 2 + (100% - var(--knob)) * var(--at));
+  position: relative;
+  height: var(--knob);
+  border-radius: 999px;
+  background: var(--color-dark);
+}
+
+.about-bar input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+/* Same size as the drawn knob, so the finger and the knob stay together */
+.about-bar input::-webkit-slider-thumb {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.about-bar input::-moz-range-thumb {
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
+}
+
+.about-fill,
+.about-knob,
+.about-tick {
+  position: absolute;
+  pointer-events: none;
+}
+
+.about-fill {
+  inset: 0 auto 0 0;
+  width: calc(var(--pos) + var(--knob) / 2);
+  border-radius: inherit;
+  background: var(--color-accent);
+  transition: width 450ms var(--ease-default);
+}
+
+.about-tick {
+  top: 50%;
+  left: calc(var(--knob) / 2 + (100% - var(--knob)) * var(--tick));
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-white) 45%, transparent);
+  translate: -50% -50%;
+}
+
+.about-tick[data-on='true'] {
+  background: #12141D;
+}
+
+.about-knob {
+  top: 0;
+  left: var(--pos);
+  display: grid;
+  width: var(--knob);
+  height: var(--knob);
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-coral);
+  color: #12141D;
+  translate: -50% 0;
+  transition: left 450ms var(--ease-default), scale 300ms var(--ease-default);
+}
+
+.about-knob svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  stroke-width: 2.5;
+}
+
+.about-bar input:active ~ .about-knob {
+  scale: 0.9;
+}
+
+.about-bar:has(input:focus-visible) {
+  outline: 3px solid var(--color-coral);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .about-bar input:hover:not(:active) ~ .about-knob {
+    scale: 1.08;
+  }
+}
+
+@media (min-width: 768px) {
+  .about-block {
+    height: clamp(25rem, 100svh - 20rem, 38rem);
+    padding: 2.25rem 1.25rem 1.25rem;
+  }
+
+  .about-box {
+    margin-inline: 1.25rem;
+  }
+
+  .about-control {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .about-time {
+    margin: 0 0 0 1.25rem;
+    font-size: 1.05rem;
+  }
+
+  .about-time b {
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+  }
+}
