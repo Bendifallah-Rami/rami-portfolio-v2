@@ -1,74 +1,86 @@
-import { ArrowUpRight, Database, Layers3, ServerCog } from 'lucide-react';
+'use client';
+
+import { useState } from 'react';
+import { ArrowUpRight, Plus } from 'lucide-react';
 import Button from '../ui/Button';
-import Folder from '../ui/Folder';
 import Magnetic from '../motion/Magnetic';
 import Reveal from '../motion/Reveal';
 import SectionHeading from '../motion/SectionHeading';
 import { services } from '../../data/services';
+import { serviceDemos } from './ServiceDemos';
+import './services.css';
 
-const iconMap = {
-  ServerCog,
-  Database,
-  Layers3,
-};
-
+/**
+ * A shelf of three spines. On wide screens one is open at a time; on smaller ones they are
+ * stacked and all open, so the spine becomes a plain heading (see services.css).
+ */
 export default function Services() {
-  return (
-    <section id="services" className="relative py-16 md:py-24 [font-family:var(--font-body)]">
-      <div className="glow glow-coral -left-52 top-1/3 h-[36rem] w-[36rem]" />
-      <div className="glow -right-48 bottom-0 h-[32rem] w-[32rem]" />
+  const [open, setOpen] = useState(0);
 
-      <div className="container relative mx-auto px-6">
-        <SectionHeading lead="MY" accent="SERVICES">
+  return (
+    <section id="services" className="shelf-section">
+      <div className="shelf-head">
+        <SectionHeading lead="MY" accent="SERVICES" size="text-[clamp(2.9rem,8vw,7rem)]" className="[&>h2]:mb-0" />
+        <Reveal as="p" delay={180} className="m-0 max-w-[46ch] text-[1.05rem] leading-[1.7] text-(--color-muted)">
           I provide focused development services that help products move from idea to production with
           strong architecture, clean code, and polished user experience.
-        </SectionHeading>
+        </Reveal>
+      </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
+      <div className="shelf-frame">
+        <Reveal variant="shelf" className="shelf" data-open={open}>
           {services.map((service, index) => {
-            const Icon = iconMap[service.icon] || ServerCog;
+            const Demo = serviceDemos[service.id];
+            const [first, ...rest] = service.title.split(' ');
+            const isOpen = index === open;
+            const bodyId = `service-${service.id}`;
 
             return (
-              <Reveal key={service.id} delay={index * 110} className="h-full">
-                <article
-                  className="spot-card group flex h-full flex-col overflow-hidden rounded-3xl border border-(--color-border) bg-(--color-surface)/60 transition-transform duration-500 ease-(--ease-default) hover:-translate-y-1.5"
-                  style={{ '--spot': 'var(--color-coral)' }}
-                >
-                  <div className="flex h-56 items-end justify-center border-b border-(--color-border) bg-(--color-dark)/45 pb-10">
-                    <Folder size={1.2} items={service.details} label={`${service.title} folder`} />
-                  </div>
+              <article key={service.id} className="shelf-item" data-service={service.id} data-open={isOpen}>
+                <h3 className="shelf-title">
+                  <span className="shelf-name">{service.title}</span>
+                  <button
+                    type="button"
+                    className="shelf-spine"
+                    aria-label={service.title}
+                    aria-expanded={isOpen}
+                    aria-controls={bodyId}
+                    onClick={() => setOpen(index)}
+                  >
+                    <Plus className="shelf-plus" aria-hidden="true" />
+                    <span className="shelf-spine-text" aria-hidden="true">
+                      {first}
+                      <br />
+                      {rest.join(' ')}
+                    </span>
+                  </button>
+                </h3>
 
-                  <div className="flex flex-1 flex-col p-6 lg:p-8">
-                    <h3 className="m-0 flex items-center gap-3 text-xl font-extrabold tracking-[-0.02em] text-white [font-family:var(--font-display)] lg:text-2xl">
-                      <Icon className="h-6 w-6 shrink-0 text-(--color-accent)" aria-hidden="true" />
-                      {service.title}
-                    </h3>
-                    <p className="m-0 mt-4 leading-[1.7] text-(--color-muted)">{service.summary}</p>
-
-                    <ul className="m-0 mt-6 list-none space-y-3 border-t border-(--color-border) p-0 pt-6">
+                <div id={bodyId} className="shelf-body">
+                  <div className="shelf-copy">
+                    <p className="shelf-summary">{service.summary}</p>
+                    <ul>
                       {service.details.map(({ name }) => (
-                        <li key={name} className="flex gap-3 text-sm leading-[1.6] text-(--color-muted)">
-                          <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-(--color-coral)" />
-                          {name}
-                        </li>
+                        <li key={name}>{name}</li>
                       ))}
                     </ul>
                   </div>
-                </article>
-              </Reveal>
+                  <Demo />
+                </div>
+              </article>
             );
           })}
-        </div>
-
-        <Reveal className="mt-14 flex justify-center">
-          <Magnetic>
-            <Button href="/services">
-              Explore Services Page
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          </Magnetic>
         </Reveal>
       </div>
+
+      <Reveal className="mt-12 flex justify-center">
+        <Magnetic>
+          <Button href="/services">
+            Explore Services Page
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </Magnetic>
+      </Reveal>
     </section>
   );
 }
