@@ -1,0 +1,114 @@
+/* The canvas covers the whole section, so dots can rest behind everything and be thrown
+   anywhere. The stage only marks where the number goes. */
+.stats {
+  --dot: var(--color-accent);
+  --dot-moving: var(--color-coral);
+  position: relative;
+  overflow: hidden;
+  padding: clamp(4rem, 9vw, 7rem) clamp(1.25rem, 6vw, 5.5rem);
+  font-family: var(--font-body);
+}
+
+/* The brand lime is too pale for small dots on the light background */
+:root[data-theme='light'] .stats {
+  --dot: #5E9A12;
+}
+
+.stats-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stats-inner {
+  position: relative;
+  max-width: 79rem;
+  margin-inline: auto;
+}
+
+.stats-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+
+.stats-stage {
+  display: grid;
+  height: clamp(11rem, 52vw, 100svh - 27rem);
+  margin-block: clamp(2rem, 5vw, 3.5rem);
+  place-items: center;
+  overflow: hidden;
+  color: var(--dot);
+  font-family: var(--font-display);
+  font-size: min(27vw, 18rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.stats-stage[data-live] > span {
+  visibility: hidden;
+}
+
+.stats-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.stats-list button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem 1.15rem;
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  color: var(--color-white);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  transition:
+    background-color 350ms ease,
+    color 350ms ease,
+    scale 250ms var(--ease-default);
+}
+
+.stats-list b {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.stats-list button[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: #12141D;
+}
+
+.stats-list button:active {
+  scale: 0.97;
+}
+
+@media (hover: hover) {
+  .stats-list button[aria-pressed='false']:hover {
+    background: var(--color-coral);
+    color: #12141D;
+  }
+}
+
+@media (min-width: 900px) {
+  .stats-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stats-list button {
+    padding: 1.4rem 1.5rem;
+  }
+}
