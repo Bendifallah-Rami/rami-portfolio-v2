@@ -63,6 +63,7 @@ export default function About() {
   const [step, setStep] = useState(RESTING);
 
   const goTo = (next) => {
+    if (!textRef.current) return; // the intro can fire while the page is being left
     before.current = new Map(
       visibleWords(textRef.current).map((word) => [
         word,
