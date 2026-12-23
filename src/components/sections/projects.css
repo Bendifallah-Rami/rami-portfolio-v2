@@ -1,0 +1,502 @@
+/* A full-width map of screens. Each project lies on its own solid plate: lime, coral, white. */
+.wall {
+  --edge: max(clamp(1.25rem, 6vw, 5.5rem), (100cqw - 79rem) / 2);
+  position: relative;
+  padding-block: clamp(4rem, 9vw, 7rem);
+  container-type: inline-size;
+  font-family: var(--font-body);
+}
+
+.wall-head {
+  display: flex;
+  max-width: 79rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin: 0 var(--edge) clamp(1.75rem, 4vw, 3rem);
+}
+
+/* cqw is only known inside the container, so the edge is worked out again there */
+.wall-head,
+.wall-shell {
+  --edge: max(clamp(1.25rem, 6cqw, 5.5rem), (100cqw - 79rem) / 2);
+}
+
+.wall-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ── The map ── */
+.wall-stage {
+  position: relative;
+  height: clamp(15rem, 71vw, 34rem);
+  overflow: hidden;
+  background: var(--color-surface);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.wall-stage[data-dragging] {
+  cursor: grabbing;
+}
+
+.wall-stage[data-dragging] * {
+  pointer-events: none;
+}
+
+.wall-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scale(0.16); /* until the camera takes over */
+  transform-origin: 0 0;
+  transition: none !important; /* the camera moves it, frame by frame */
+}
+
+.wall-plate {
+  position: absolute;
+  display: block;
+  border-radius: 160px;
+}
+
+.wall-plate[data-plate='0'] {
+  background: var(--color-accent);
+  color: #12141D;
+}
+
+.wall-plate[data-plate='1'] {
+  background: var(--color-coral);
+  color: #12141D;
+}
+
+.wall-plate[data-plate='2'] {
+  background: var(--color-white);
+  color: var(--color-dark);
+}
+
+.wall-plate[data-plate='more'],
+.wall-plate[data-plate='more']:is(:hover, :focus) {
+  background: var(--color-border);
+  color: var(--color-white);
+}
+
+/* The plates drop into place one after the other */
+[data-motion='on'] .wall-plate {
+  transition: opacity 500ms ease, scale 1000ms var(--ease-default);
+}
+
+[data-motion='on'] .wall-plate:nth-child(2) { transition-delay: 110ms; }
+[data-motion='on'] .wall-plate:nth-child(3) { transition-delay: 220ms; }
+[data-motion='on'] .wall-plate:nth-child(4) { transition-delay: 330ms; }
+
+[data-motion='on'] .wall:not([data-shown]) .wall-plate {
+  opacity: 0;
+  scale: 0.72;
+}
+
+.wall-name {
+  position: absolute;
+  top: 105px;
+  left: 120px;
+  font-family: var(--font-display);
+  font-size: 350px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.wall-tile {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 36px;
+  background: #EDEFF3;
+}
+
+.wall-tile img {
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (hover: hover) {
+  .wall-tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 14px solid #12141D;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .wall-tile[data-on='false']:hover::after {
+    opacity: 1;
+  }
+}
+
+.wall-plate[data-plate='more'] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 160px 200px 190px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.wall-plate b {
+  color: var(--color-accent);
+  font-size: 1050px;
+  font-weight: 900;
+}
+
+:root[data-theme='light'] .wall-plate b {
+  color: #5E9A12;
+}
+
+.wall-plate[data-plate='more'] span {
+  display: flex;
+  align-items: center;
+  gap: 60px;
+  font-size: 350px;
+}
+
+.wall-plate[data-plate='more'] svg {
+  width: 330px;
+  height: 330px;
+  stroke-width: 3;
+}
+
+/* ── Project buttons ── */
+.wall-dock {
+  display: flex;
+  gap: 0.125rem;
+  margin: 0 var(--edge) 0.75rem;
+  padding: 0.25rem;
+  overflow-x: auto;
+  border-radius: 1.1rem;
+  background: var(--color-surface);
+  scrollbar-width: none;
+}
+
+.wall-dock button {
+  flex: 1 0 auto;
+  padding: 0.75rem 0.5rem;
+  border-radius: 0.85rem;
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: background-color 250ms ease, color 250ms ease;
+}
+
+.wall-dock button[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: #12141D;
+}
+
+@media (hover: hover) {
+  .wall-dock button[aria-pressed='false']:hover {
+    background: var(--color-coral);
+    color: #12141D;
+  }
+}
+
+/* ── Details ── */
+.wall-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 1.5rem var(--edge) 0;
+}
+
+/* All cards share one cell, so the panel is always as tall as the longest text */
+.wall-cards {
+  display: grid;
+}
+
+.wall-cards article {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  gap: 0.9rem;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.wall-cards article[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 450ms ease 150ms;
+}
+
+.wall-cards h3 {
+  margin: 0;
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 9cqw, 2.75rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.wall-cards p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.wall-cards .wall-tech {
+  color: var(--color-white);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.wall-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.4rem;
+  margin-top: 0.35rem;
+}
+
+.wall-links a {
+  color: var(--color-white);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-coral);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+@media (hover: hover) {
+  .wall-links a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.wall-links .wall-here {
+  display: none;
+}
+
+.wall-links .wall-demo {
+  padding: 0.85rem 1.4rem;
+  border-radius: 0.85rem;
+  background: var(--color-accent);
+  color: #12141D;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.wall-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--color-border);
+  color: var(--color-white);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wall-steps button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 0.85rem;
+  background: var(--color-surface);
+  transition: background-color 250ms ease, color 250ms ease;
+}
+
+.wall-steps svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 2.75;
+}
+
+@media (hover: hover) {
+  .wall-steps button:hover {
+    background: var(--color-coral);
+    color: #12141D;
+  }
+}
+
+.wall-live {
+  display: none;
+}
+
+/* ── Wide screens: details and buttons float over the map ── */
+@media (min-width: 1024px) {
+  .wall-stage,
+  .wall-dock,
+  .wall-panel,
+  .wall-live {
+    grid-area: 1 / 1;
+  }
+
+  .wall-stage {
+    height: clamp(33rem, 100svh - 13rem, 46rem);
+  }
+
+  .wall-dock {
+    position: relative;
+    z-index: 2;
+    align-self: end;
+    justify-self: end;
+    margin: 0 var(--edge) 1.25rem;
+    background: var(--color-dark);
+  }
+
+  .wall-dock button {
+    padding-inline: 1.15rem;
+    font-size: 0.875rem;
+    letter-spacing: 0;
+  }
+
+  .wall-panel {
+    position: relative;
+    z-index: 1;
+    width: clamp(20rem, 29cqw, 25rem);
+    align-self: center;
+    justify-self: start;
+    margin: 1.25rem 0 1.25rem var(--edge);
+    padding: 1.75rem;
+    border-radius: 1.75rem;
+    background: var(--color-dark);
+    transition: opacity 400ms ease, translate 700ms var(--ease-default), visibility 0s;
+  }
+
+  .wall-panel[data-hidden] {
+    opacity: 0;
+    visibility: hidden;
+    translate: -3rem 0;
+    transition: opacity 250ms ease, translate 500ms ease, visibility 0s 500ms;
+  }
+
+  .wall-links .wall-here {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.3rem;
+    border-radius: 0.85rem;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+
+  .wall-here svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    fill: currentColor;
+  }
+
+  /* Next to "Use it here" the demo link steps back */
+  .wall-links .wall-here + .wall-demo {
+    padding: 0;
+    background: none;
+    color: var(--color-white);
+    font-family: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-coral);
+    text-decoration-thickness: 2px;
+  }
+
+  /* ── An app running on the page ── */
+  .wall-live {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    margin: 1.25rem var(--edge) 1.25rem calc(var(--edge) + clamp(20rem, 29cqw, 25rem) + 1.25rem);
+    padding: 0.5rem;
+    border-radius: 1.75rem;
+    background: var(--color-dark);
+    animation: wall-open 650ms var(--ease-default);
+  }
+
+  @keyframes wall-open {
+    from { opacity: 0; scale: 0.9; }
+  }
+
+  .wall-live-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.25rem 0.25rem 0.75rem 1rem;
+  }
+
+  .wall-live-bar b {
+    color: var(--color-white);
+    font-family: var(--font-display);
+    font-weight: 900;
+  }
+
+  .wall-live-bar span {
+    flex: 1;
+    overflow: hidden;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wall-live-bar button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border-radius: 0.85rem;
+    background: var(--color-coral);
+    color: #12141D;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 800;
+  }
+
+  .wall-live-bar svg {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 3;
+  }
+
+  .wall-live-view {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: #EDEFF3;
+  }
+
+  .wall-live-view p {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    margin: 0;
+    place-items: center;
+    color: #12141D;
+    font-weight: 700;
+  }
+
+  /* Rendered wider than it is shown, so the app gets its desktop layout */
+  .wall-live-view iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% / 0.72);
+    height: calc(100% / 0.72);
+    border: 0;
+    color-scheme: light; /* the apps follow the device otherwise, and Food delivery is unreadable in dark */
+    scale: 0.72;
+    transform-origin: 0 0;
+  }
+}
