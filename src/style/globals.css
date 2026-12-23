@@ -4,6 +4,10 @@
 :root[data-theme='dark'] {
   --color-dark: #12141D;
   --color-accent: #BDFA5C;
+  --color-accent-text: #BDFA5C;
+  /* The one added colour: the coral already present in the logo. */
+  --color-coral: #FF9B8A;
+  --color-coral-text: #FF9B8A;
   --color-muted: #B8B9BB;
   --color-white: #FFFFFF;
   --color-surface: #1A1C27;
@@ -15,9 +19,6 @@
   --menu-prelayer-2: rgba(26, 28, 39, 0.88);
   --menu-prelayer-3: rgba(18, 20, 29, 0.98);
   --menu-panel-shadow: rgba(0, 0, 0, 0.45);
-
-  --font-display: 'Montserrat', sans-serif;
-  --font-body: 'Open Sans', sans-serif;
 
   --space-xs: 0.5rem;
   --space-sm: 1rem;
@@ -35,6 +36,9 @@
 :root[data-theme='light'] {
   --color-dark: #F3F8EE;
   --color-accent: #9AD63A;
+  --color-accent-text: #4A7A10;
+  --color-coral: #F58573;
+  --color-coral-text: #B4452F;
   --color-muted: #526149;
   --color-white: #141A2A;
   --color-surface: #FCFFF7;
@@ -55,13 +59,24 @@
 html {
   min-height: 100%;
   overflow-x: hidden;
+  scroll-padding-top: 5rem;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
   min-height: 100%;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden would turn body into a scroll container and break position: sticky */
+  overflow-x: clip;
   line-height: 1.5;
   color: var(--color-muted);
   font-family: var(--font-body);
@@ -83,14 +98,31 @@ body::before {
   box-sizing: border-box;
 }
 
-a {
-  color: var(--color-accent);
-  text-decoration: none;
-}
+/* Layered so Tailwind colour utilities on links win over these defaults */
+@layer base {
+  a {
+    color: var(--color-accent-text);
+    text-decoration: none;
+  }
 
-a:hover,
-a:focus {
-  color: var(--color-white);
+  a:hover,
+  a:focus {
+    color: var(--color-white);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-coral);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-coral);
+    color: #12141D;
+  }
 }
 
 .text-white {
@@ -109,16 +141,51 @@ a:focus {
   background-color: var(--color-accent) !important;
 }
 
+/* Primary button: coral floods in from where the pointer enters */
 .btn-accent {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background-color: var(--color-accent);
-  color: var(--color-ink);
-  border: 1px solid var(--color-border);
-  transition: all var(--duration-normal) var(--ease-default);
+  color: #12141D;
+  transition: transform 300ms var(--ease-default), box-shadow 300ms var(--ease-default);
 }
 
-.btn-accent:hover {
-  background-color: #D5FD74;
-  color: var(--color-ink);
+.btn-accent::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: var(--mx, 50%);
+  top: var(--my, 50%);
+  width: 220%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-coral);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 600ms var(--ease-default);
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+  color: #12141D;
+}
+
+.btn-accent:active {
+  transform: scale(0.97);
+}
+
+.btn-accent svg {
+  transition: transform 300ms var(--ease-default);
+}
+
+@media (hover: hover) {
+  .btn-accent:hover::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .btn-accent:hover svg:last-child {
+    transform: translate(2px, -2px);
+  }
 }
 
 :root[data-theme='light'] [class*='hover:text-white']:hover {
@@ -141,24 +208,228 @@ a:focus {
     0 0 0 1px rgba(154, 214, 58, 0.14) inset;
 }
 
+:root[data-theme='light'] .text-\(--color-accent\) {
+  color: var(--color-accent-text);
+}
+
+/* Display sizes only need 3:1, so headlines can stay closer to the brand lime */
+:root[data-theme='light'] :is(h1, h2) .text-\(--color-accent\) {
+  color: #5E9A12;
+}
+
 :root[data-theme='light'] [class*='bg-black/15'] {
   background-color: rgba(154, 214, 58, 0.10) !important;
 }
 
-/* Animations */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
+/* ═══════════════════════════════════════════════════
+   Motion system
+   Hidden start states only apply once the head script has set
+   data-motion="on" (JS available, no reduced-motion preference),
+   so content is never stuck invisible.
+   ═══════════════════════════════════════════════════ */
 
-  to {
+[data-motion='on'] [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+}
+
+[data-motion='on'] [data-reveal] {
+  transition:
+    opacity 700ms var(--ease-default) var(--reveal-delay, 0ms),
+    transform 900ms var(--ease-default) var(--reveal-delay, 0ms);
+}
+
+[data-motion='on'] [data-reveal='up']:not([data-revealed]) {
+  transform: translate3d(0, 36px, 0);
+}
+
+[data-motion='on'] [data-reveal='scale']:not([data-revealed]) {
+  transform: translate3d(0, 24px, 0) scale(0.95);
+}
+
+/* The clip goes on the child: a fully clipped element never counts as intersecting */
+[data-motion='on'] [data-reveal='wipe']:not([data-revealed]) {
+  opacity: 1;
+}
+
+[data-motion='on'] [data-reveal='wipe'] > * {
+  clip-path: inset(-20% 0 -20% 0);
+  transition: clip-path 1400ms var(--ease-default) var(--reveal-delay, 0ms);
+}
+
+[data-motion='on'] [data-reveal='wipe']:not([data-revealed]) > * {
+  clip-path: inset(-20% 100% -20% 0);
+}
+
+/* Headings: each word rises out of its own mask. The heading itself stays visible. */
+[data-motion='on'] [data-reveal='words']:not([data-revealed]) {
+  opacity: 1;
+}
+
+.word-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.08em 0.05em 0.16em;
+  margin: -0.08em -0.05em -0.16em;
+}
+
+.word-mask > span {
+  display: inline-block;
+}
+
+[data-motion='on'] [data-reveal='words'] .word-mask > span {
+  transition: transform 1000ms var(--ease-default) calc(var(--i) * 80ms);
+}
+
+[data-motion='on'] [data-reveal='words']:not([data-revealed]) .word-mask > span {
+  transform: translate3d(0, 115%, 0) rotate(5deg);
+}
+
+/* Cards with a border and glow that follow the pointer */
+.spot-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.spot-card::before,
+.spot-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.spot-card::before {
+  z-index: -1;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--spot, var(--color-accent)) 11%, transparent),
+    transparent 65%
+  );
+}
+
+.spot-card::after {
+  z-index: 2;
+  padding: 1px;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spot, var(--color-accent)),
+    transparent 70%
+  );
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+@media (hover: hover) {
+  .spot-card:hover::before,
+  .spot-card:hover::after {
     opacity: 1;
   }
 }
 
-@supports (animation-timeline: view()) {
-  .animate-fade-in {
-    animation: fadeIn 400ms ease-out;
+/* Ambient light: drifts slowly, one lime and one coral per section */
+.glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow, var(--color-accent)), transparent 68%);
+  opacity: 0.13;
+  animation: glow-drift 18s ease-in-out infinite alternate;
+}
+
+.glow-coral {
+  --glow: var(--color-coral);
+  opacity: 0.11;
+  animation-duration: 23s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes glow-drift {
+  from { transform: translate3d(-6%, -4%, 0) scale(1); }
+  to   { transform: translate3d(8%, 7%, 0) scale(1.14); }
+}
+
+/* Content swaps (project panel, carousel slides) */
+.swap-in > * {
+  animation: swap-in 520ms var(--ease-default) both;
+}
+
+.swap-in > :nth-child(2) { animation-delay: 50ms; }
+.swap-in > :nth-child(3) { animation-delay: 100ms; }
+.swap-in > :nth-child(4) { animation-delay: 150ms; }
+.swap-in > :nth-child(5) { animation-delay: 200ms; }
+
+@keyframes swap-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Theme toggle: the script animates the clip-path of the new snapshot */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Marquee: two identical halves, each ending in its own gap, so -50% loops with no jump */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 45s) linear infinite;
+}
+
+.marquee[data-direction='right'] {
+  animation-direction: reverse;
+}
+
+.marquee-viewport:hover .marquee {
+  animation-play-state: paused;
+}
+
+.marquee-viewport {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-viewport[data-fade='false'] {
+  mask-image: none;
+}
+
+@keyframes marquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes fill-x {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  /* A finished loop would otherwise rest at its end frame */
+  .marquee,
+  .glow {
+    animation: none !important;
+  }
+
+  .marquee-viewport {
+    overflow-x: auto;
   }
 }
 
@@ -186,12 +457,12 @@ a:focus {
   0%,  100% {
     box-shadow:
       0 0  6px rgba(189,250,92,0.20),
-      0 0 14px rgba(255,209,102,0.08);
+      0 0 14px rgba(255,155,138,0.08);
   }
   50% {
     box-shadow:
       0 0 14px rgba(189,250,92,0.38),
-      0 0 28px rgba(255,209,102,0.16);
+      0 0 28px rgba(255,155,138,0.16);
   }
 }
 
@@ -201,16 +472,16 @@ a:focus {
     box-shadow:
       0 0 10px  rgba(189,250,92,0.70),
       0 0 26px  rgba(189,250,92,0.40),
-      0 0 52px  rgba(255,209,102,0.28),
-      0 0 80px  rgba(255,209,102,0.10),
+      0 0 52px  rgba(255,155,138,0.28),
+      0 0 80px  rgba(255,155,138,0.10),
       inset 0 0 14px rgba(189,250,92,0.15);
   }
   50% {
     box-shadow:
       0 0 16px  rgba(189,250,92,0.90),
       0 0 38px  rgba(189,250,92,0.55),
-      0 0 70px  rgba(255,209,102,0.40),
-      0 0 110px rgba(255,209,102,0.15),
+      0 0 70px  rgba(255,155,138,0.40),
+      0 0 110px rgba(255,155,138,0.15),
       inset 0 0 20px rgba(189,250,92,0.22);
   }
 }
@@ -267,7 +538,7 @@ a:focus {
   border: 1.5px solid rgba(189,250,92,0.55);
 }
 .typing-game-btn::after {
-  border: 1.5px solid rgba(255,209,102,0.40);
+  border: 1.5px solid rgba(255,155,138,0.40);
 }
 
 /* ── Rotating SVG rings ─────────────────────────── */
@@ -346,7 +617,7 @@ a:focus {
     rgba(24, 32, 18, 0.97) 100%
   );
   border: 1px solid rgba(189,250,92,0.28);
-  border-right: 2px solid rgba(255,209,102,0.55);
+  border-right: 2px solid rgba(255,155,138,0.55);
   color: #e8ffc4;
   font-family: var(--font-display);
   font-size: 0.68rem;
@@ -370,10 +641,10 @@ a:focus {
    HOVER  —  smooth, big, tower-defense energy
    ══════════════════════════════════════════════ */
 
-/* 1. Whole button scales to 1.5× — smooth, controlled */
+/* 1. Whole button scales up — smooth, controlled */
 .typing-game-btn:hover {
   animation: none;
-  transform: scale(1.5);
+  transform: scale(1.18);
 }
 
 /* 2. Two smooth shockwave pings */
@@ -416,7 +687,7 @@ a:focus {
   color: #f0ffcc;
   filter:
     drop-shadow(0 0  5px rgba(189,250,92,0.90))
-    drop-shadow(0 0 12px rgba(255,209,102,0.50));
+    drop-shadow(0 0 12px rgba(255,155,138,0.50));
 }
 
 /* 6. Tooltip glides in */
@@ -431,14 +702,14 @@ a:focus {
 
 /* 7. Click feedback — quick scale-back */
 .typing-game-btn:active {
-  transform: scale(1.22);
+  transform: scale(1.08);
   transition-duration: 0.12s;
 }
 .typing-game-btn:active .typing-game-btn__inner {
   animation: none;
   box-shadow:
     0 0  6px rgba(189,250,92,0.55),
-    0 0 18px rgba(255,209,102,0.22);
+    0 0 18px rgba(255,155,138,0.22);
 }
 
 /* ── Light-theme overrides ──────────────────────── */
@@ -457,7 +728,7 @@ a:focus {
 :root[data-theme='light'] .typing-game-btn__label {
   background: linear-gradient(135deg, rgba(240,255,224,0.97), rgba(224,248,200,0.97));
   border-color: rgba(120,180,40,0.30);
-  border-right-color: rgba(200,160,20,0.55);
+  border-right-color: rgba(224,96,76,0.55);
   color: #2d5a08;
   box-shadow: 0 4px 20px rgba(30,60,10,0.15), 0 0 12px rgba(120,180,40,0.06);
 }
@@ -480,5 +751,94 @@ a:focus {
   border-color: rgba(120,180,40,0.50);
 }
 :root[data-theme='light'] .typing-game-btn::after {
-  border-color: rgba(200,160,20,0.35);
+  border-color: rgba(224,96,76,0.35);
+}
+
+/* ═══════════════════════════════════════════════════
+   Hero
+   ═══════════════════════════════════════════════════ */
+.hero-dots {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+  background-image: radial-gradient(circle, var(--color-accent) 1.4px, transparent 1.6px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(240px circle at var(--dx, 50%) var(--dy, 50%), rgba(0, 0, 0, 0.75), transparent);
+}
+
+.hero-line {
+  display: block;
+  overflow: clip;
+  padding: 0.04em 0.06em 0.17em;
+  margin: -0.04em -0.06em -0.17em;
+}
+
+.hero-line > span {
+  display: inline-block;
+  transform-origin: left bottom;
+}
+
+[data-motion='on'] .hero-line > span {
+  animation: hero-line 1100ms var(--ease-default) var(--d) both;
+}
+
+[data-motion='on'] .hero-in {
+  animation: hero-in 900ms var(--ease-default) var(--d) both;
+}
+
+[data-motion='on'] .hero-console {
+  animation: hero-console 1300ms var(--ease-default) var(--d) both;
+}
+
+[data-motion='on'] .hero-arrow {
+  animation: hero-arrow 1.8s ease-in-out infinite;
+}
+
+.hero-ping::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: hero-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes hero-line {
+  from { transform: translate3d(0, 112%, 0) rotate(4deg); }
+  to   { transform: none; }
+}
+
+@keyframes hero-in {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes hero-console {
+  from { opacity: 0; transform: translate3d(0, 60px, 0) scale(0.94); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes hero-ping {
+  0%        { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(3.4); opacity: 0; }
+}
+
+@keyframes hero-arrow {
+  0%, 100% { transform: translateY(-2px); }
+  50%      { transform: translateY(4px); }
+}
+
+/* Text link: the underline leaves right and re-enters from the left */
+.link-sweep {
+  background: linear-gradient(var(--color-coral), var(--color-coral)) no-repeat right bottom / 0 2px;
+  transition: background-size 450ms var(--ease-default), color 300ms ease;
+}
+
+@media (hover: hover) {
+  .link-sweep:hover {
+    background-size: 100% 2px;
+    background-position: left bottom;
+  }
 }

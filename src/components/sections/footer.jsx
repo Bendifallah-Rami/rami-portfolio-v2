@@ -1,18 +1,12 @@
-'use client';
-
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import Reveal from '../motion/Reveal';
 import { footerContent } from '../../data/footer';
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
-  const handleScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <footer className="relative border-t border-(--color-border)/70 py-10 sm:py-14 [font-family:var(--font-body)]">
-      <div className="pointer-events-none absolute -top-16 right-0 h-56 w-56 rounded-full bg-(--color-accent)/10 blur-[120px] sm:-top-20 sm:h-72 sm:w-72" />
+    <footer className="relative overflow-hidden border-t border-(--color-border)/70 pt-12 sm:pt-16 [font-family:var(--font-body)]">
 
       <div className="container relative mx-auto px-4 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
@@ -112,20 +106,33 @@ export default function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col items-stretch gap-3 border-t border-(--color-border)/70 pt-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pt-6">
-          <p className="m-0 text-center text-xs text-(--color-muted) sm:text-left">
+          <p className="m-0 text-center text-sm text-(--color-muted) sm:text-left">
             © {year} {footerContent.brand}. Crafted with intent in Algeria.
           </p>
 
-          <button
-            onClick={handleScrollToTop}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-(--color-muted) transition-all hover:text-white sm:w-auto sm:py-1.5"
-            aria-label="Back to top"
+          <a
+            href="#home"
+            className="group inline-flex w-full items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-(--color-muted) transition-colors duration-300 hover:text-white sm:w-auto"
           >
             Back to top
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
+            <ArrowUp
+              className="h-4 w-4 text-(--color-coral) transition-transform duration-300 ease-(--ease-default) group-hover:-translate-y-1"
+              aria-hidden="true"
+            />
+          </a>
         </div>
       </div>
+
+      {/* Oversized signature, wiped in from the left */}
+      <Reveal
+        variant="wipe"
+        className="mt-10 select-none whitespace-nowrap text-center text-[12.4vw] font-black leading-[0.86] tracking-[-0.05em] [font-family:var(--font-display)]"
+        aria-hidden="true"
+      >
+        <span className="inline-block text-(--color-border)">
+          BENDIFALLAH
+        </span>
+      </Reveal>
     </footer>
   );
 }

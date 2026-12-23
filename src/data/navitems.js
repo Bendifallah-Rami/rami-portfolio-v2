@@ -1,5 +1,5 @@
 export const links = [
-  { id: 'home', label: 'Home', href: '#' },
+  { id: 'home', label: 'Home', href: '#home' },
   { id: 'about', label: 'About', href: '#about' },
   { id: 'experience', label: 'Experience', href: '#experience' },
   { id: 'skills', label: 'Skills', href: '#skills' },

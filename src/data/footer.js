@@ -4,7 +4,7 @@ export const footerContent = {
   tagline:
     'I design and build scalable web products with clean backend architecture, pragmatic engineering decisions, and user-focused interfaces.',
   quickLinks: [
-    { label: 'Home', href: '#' },
+    { label: 'Home', href: '#home' },
     { label: 'About', href: '#about' },
     { label: 'Experience', href: '#experience' },
     { label: 'Skills', href: '#skills' },

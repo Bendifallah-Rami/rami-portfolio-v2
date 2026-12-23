@@ -1,21 +1,17 @@
 'use client';
 
 import { Moon, Sun } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
+import { motionAllowed } from '../motion/motionAllowed';
 
 const STORAGE_KEY = 'theme';
-const COOKIE_KEY = 'theme';
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
-
-const isThemeValue = (value) => value === 'light' || value === 'dark';
-
-const getSystemTheme = () =>
-  window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+const LIGHT_QUERY = '(prefers-color-scheme: light)';
 
 const readStoredTheme = () => {
   try {
-    const storedTheme = window.localStorage.getItem(STORAGE_KEY);
-    return isThemeValue(storedTheme) ? storedTheme : null;
+    const value = window.localStorage.getItem(STORAGE_KEY);
+    return value === 'light' || value === 'dark' ? value : null;
   } catch {
     return null;
   }
@@ -27,64 +23,81 @@ const persistTheme = (theme) => {
   } catch {
     // Ignore storage write failures (private mode/restricted environments).
   }
-
-  document.cookie = `${COOKIE_KEY}=${theme}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax`;
 };
 
-const applyTheme = (theme, persist = true) => {
-  document.documentElement.setAttribute('data-theme', theme);
-  if (persist) persistTheme(theme);
+// <html data-theme> is the single source of truth; the head script sets it before paint.
+const getTheme = () => document.documentElement.getAttribute('data-theme');
+const getServerTheme = () => 'dark';
+const setTheme = (theme) => document.documentElement.setAttribute('data-theme', theme);
+
+const subscribe = (callback) => {
+  const mutations = new MutationObserver(callback);
+  mutations.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  return () => mutations.disconnect();
 };
 
-export default function ThemeToggle({ initialTheme = 'dark', hasStoredTheme = false }) {
-  const safeInitialTheme = isThemeValue(initialTheme) ? initialTheme : 'dark';
-  const [theme, setTheme] = useState(safeInitialTheme);
+export default function ThemeToggle() {
+  const isLight = useSyncExternalStore(subscribe, getTheme, getServerTheme) === 'light';
 
   useEffect(() => {
-    const storedTheme = readStoredTheme();
-    const followSystem = !storedTheme && !hasStoredTheme;
-    const resolvedTheme = storedTheme ?? (followSystem ? getSystemTheme() : safeInitialTheme);
-    const shouldPersist = Boolean(storedTheme || hasStoredTheme);
-
-    applyTheme(resolvedTheme, shouldPersist);
-    setTheme(resolvedTheme);
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: light)');
-    const handleSystemThemeChange = () => {
-      if (readStoredTheme()) return;
-      if (hasStoredTheme) return;
-
-      const nextTheme = getSystemTheme();
-      applyTheme(nextTheme, false);
-      setTheme(nextTheme);
+    const media = window.matchMedia(LIGHT_QUERY);
+    const followSystem = () => {
+      if (!readStoredTheme()) setTheme(media.matches ? 'light' : 'dark');
     };
+    media.addEventListener('change', followSystem);
+    return () => media.removeEventListener('change', followSystem);
+  }, []);
 
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleSystemThemeChange);
-      return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
+  const toggleTheme = (event) => {
+    const next = isLight ? 'dark' : 'light';
+    persistTheme(next);
+
+    if (!document.startViewTransition || !motionAllowed()) {
+      setTheme(next);
+      return;
     }
 
-    mediaQuery.addListener(handleSystemThemeChange);
-    return () => mediaQuery.removeListener(handleSystemThemeChange);
-  }, [hasStoredTheme, safeInitialTheme]);
+    // The new theme opens as a circle growing out of this button.
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
 
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    applyTheme(nextTheme, true);
-    setTheme(nextTheme);
+    const transition = document.startViewTransition(() => flushSync(() => setTheme(next)));
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          {
+            duration: 650,
+            easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          }
+        );
+      })
+      .catch(() => {
+        // Transition skipped (e.g. tab hidden); the theme itself is already applied.
+      });
   };
 
-  const isLight = theme === 'light';
+  const label = `Switch to ${isLight ? 'dark' : 'light'} mode`;
+  const Icon = isLight ? Moon : Sun;
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={`Switch to ${isLight ? 'dark' : 'light'} mode`}
-      title={`Switch to ${isLight ? 'dark' : 'light'} mode`}
-      className="fixed left-4 bottom-4 z-140 inline-flex h-11 w-11 items-center justify-center rounded-full border border-(--color-border) bg-(--color-surface)/90 text-white shadow-[0_10px_24px_rgba(0,0,0,0.18)] backdrop-blur-md transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-(--color-accent)/60 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
+      aria-label={label}
+      title={label}
+      className="group fixed left-4 bottom-4 z-140 inline-flex h-11 w-11 items-center justify-center rounded-full border border-(--color-border) bg-(--color-surface)/90 text-white shadow-[0_10px_24px_rgba(0,0,0,0.18)] backdrop-blur-md transition-[transform,border-color] duration-300 hover:border-(--color-coral) active:scale-90"
     >
-      {isLight ? <Moon className="h-5 w-5" aria-hidden="true" /> : <Sun className="h-5 w-5" aria-hidden="true" />}
+      <Icon
+        className="h-5 w-5 transition-transform duration-500 ease-(--ease-default) group-hover:rotate-45"
+        aria-hidden="true"
+      />
     </button>
   );
 }

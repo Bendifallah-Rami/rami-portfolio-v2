@@ -1,0 +1,206 @@
+/* Each layer carries its own colours; tiles start in the layer's colour while scattered
+   and flip to dark once they have landed on the slab (--land goes 0 -> 1). */
+.stack-layer {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  color: var(--on);
+}
+
+.stack-layer[data-layer='Frontend'] {
+  --layer: var(--color-coral);
+  --on: #12141D;
+  --tile: #12141D;
+  --tile-on: var(--color-coral);
+}
+
+.stack-layer[data-layer='Backend'] {
+  --layer: var(--color-accent);
+  --on: #12141D;
+  --tile: #12141D;
+  --tile-on: var(--color-accent);
+}
+
+.stack-layer[data-layer='Data & Tools'] {
+  --layer: var(--color-white);
+  --on: var(--color-dark);
+  --tile: var(--color-dark);
+  --tile-on: var(--color-white);
+}
+
+.stack-layer[data-layer='Languages'] {
+  --layer: var(--color-border);
+  --on: var(--color-white);
+  --tile: var(--color-dark);
+  --tile-on: var(--color-white);
+}
+
+/* Layers create no stacking context, so these order across the whole stack:
+   every slab, then every label, then every tile, whichever layer it belongs to. */
+.stack-slab {
+  z-index: 0;
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  background: var(--layer);
+}
+
+.stack-text {
+  z-index: 1;
+}
+
+.stack-tiles {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack-tile {
+  --land: 1;
+  width: 5rem;
+  height: 5rem;
+}
+
+.stack-tile-face {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 1.1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  background: color-mix(in srgb, var(--tile) calc(var(--land) * 100%), var(--layer));
+  color: color-mix(in srgb, var(--tile-on) calc(var(--land) * 100%), var(--on));
+}
+
+.stack-tile svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  transition: transform 400ms var(--ease-default);
+}
+
+@media (max-width: 639px) {
+  .stack-tiles {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+
+  .stack-tile {
+    width: auto;
+  }
+
+  .stack-tile-face {
+    font-size: 0.68rem;
+  }
+}
+
+@media (hover: hover) {
+  .stack-tile:hover svg {
+    transform: scale(1.22) rotate(-8deg);
+  }
+}
+
+.stack-rail {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .stack-layer {
+    grid-template-columns: clamp(11.5rem, 19vw, 21rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(1rem, 1.7vw, 2rem);
+    padding: 0 3.5rem 0 clamp(1.25rem, 2.2vw, 2.5rem);
+    min-height: 7.5rem;
+  }
+
+  .stack-tiles {
+    grid-column: 3;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+
+  .stack-tile-face {
+    font-size: clamp(0.66rem, 0.82vw, 0.85rem);
+  }
+
+  .stack-tile {
+    width: clamp(4.1rem, 5.8vw, 6.4rem);
+    height: clamp(4.1rem, 9.5svh, 6.4rem);
+  }
+}
+
+/* The pinned scene: large, tall-enough screens with motion on. Everything else gets the
+   same slabs in normal flow. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  [data-motion='on'] .stack-scene {
+    height: 340svh;
+  }
+
+  [data-motion='on'] .stack-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  [data-motion='on'] .stack-inner {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 5rem 1.5rem;
+  }
+
+  [data-motion='on'] .stack-header {
+    height: 6.5rem;
+    flex-shrink: 0;
+    margin: 0 0 0.75rem;
+  }
+
+  /* Set at full size and scaled down, so it stays sharp when it fills the screen */
+  [data-motion='on'] .stack-title {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: min(11vw, 25svh);
+    transform-origin: 0 0;
+    white-space: nowrap;
+  }
+
+  [data-motion='on'] .stack-intro {
+    margin-left: auto;
+  }
+
+  [data-motion='on'] .stack-layers {
+    flex: 1;
+    min-height: 0;
+    grid-auto-rows: minmax(0, 1fr);
+    max-height: 50rem;
+  }
+
+  [data-motion='on'] .stack-layer {
+    min-height: 0;
+  }
+
+  [data-motion='on'] .stack-rail {
+    position: absolute;
+    right: 1.75rem;
+    display: block;
+    width: 3px;
+    z-index: 3;
+    border-radius: 3px;
+    background: #12141D;
+    /* Keeps the line readable where it crosses a dark slab */
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+  }
+}

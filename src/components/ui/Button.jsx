@@ -1,64 +1,25 @@
-"use client";
+import Link from 'next/link';
 
-import Link from "next/link";
+const baseClasses =
+  'btn-accent inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold [font-family:var(--font-display)]';
 
-export default function Button({ href, children, className = "", style = {}, ...props }) {
-  const commonClasses = "btn-accent inline-flex items-center justify-center gap-2 border-0 rounded-[calc(0.75rem-0.2rem)] px-4 py-2 font-medium cursor-pointer transition-[background,transform,color] duration-200";
+export default function Button({ href, children, className = '', ...props }) {
+  const classes = `${baseClasses} ${className}`.trim();
 
-  if (href) {
-    // Use Next.js Link for internal routes, regular anchor for external links/protocols
-    const isInternal = href.startsWith('/') || href.startsWith('#');
-    const isMailto = href.startsWith('mailto:');
-    
-    if (isMailto) {
-      // For mailto links, use anchor tag
-      return (
-        <a
-          href={href}
-          className={`${commonClasses} ${className}`.trim()}
-          style={style}
-          {...props}
-        >
-          {children}
-        </a>
-      );
-    }
-    
-    if (isInternal && !href.startsWith('#')) {
-      // For internal routes, use Next.js Link
-      return (
-        <Link
-          href={href}
-          className={`${commonClasses} ${className}`.trim()}
-          style={style}
-          {...props}
-        >
-          {children}
-        </Link>
-      );
-    }
-    
-    // For anchors and external links, use anchor tag
+  if (!href) {
     return (
-      <a
-        href={href}
-        className={`${commonClasses} ${className}`.trim()}
-        style={style}
-        {...props}
-      >
+      <button type="button" {...props} className={classes}>
         {children}
-      </a>
+      </button>
     );
   }
 
+  // Next.js Link for internal routes; plain anchor for hashes, mailto and external links.
+  const Tag = href.startsWith('/') ? Link : 'a';
+
   return (
-    <button
-      type={props.type || "button"}
-      className={`${commonClasses} ${className}`.trim()}
-      style={style}
-      {...props}
-    >
+    <Tag href={href} {...props} className={classes}>
       {children}
-    </button>
+    </Tag>
   );
 }

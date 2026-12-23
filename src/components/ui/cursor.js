@@ -1,190 +1,89 @@
 'use client';
 
-import { useRef, useEffect, useCallback, useMemo, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { hasFinePointer, motionAllowed } from '../motion/motionAllowed';
 
-export default function BlobCursor({
-  blobType = 'circle',
-  fillColor = '#5227FF',
-  trailCount = 3,
-  sizes = [60, 125, 75],
-  innerSizes = [20, 35, 25],
-  innerColor = 'rgba(255,255,255,0.8)',
-  opacities = [0.6, 0.6, 0.6],
-  shadowColor = 'rgba(0,0,0,0.75)',
-  shadowBlur = 5,
-  shadowOffsetX = 10,
-  shadowOffsetY = 10,
-  filterId = 'blob',
-  filterStdDeviation = 30,
-  filterColorMatrixValues = '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 35 -10',
-  useFilter = true,
-  fastDuration = 0.1,
-  slowDuration = 0.5,
-  fastEase = 'power3.out',
-  slowEase = 'power1.out',
-  zIndex = 100,
-  mobileBreakpoint = 768,
-  mobileScale = 0.45
-}) {
-  const containerRef = useRef(null);
-  const blobsRef = useRef([]);
-  const [isMobile, setIsMobile] = useState(false);
+const INTERACTIVE = 'a, button, input, textarea, select, [role="button"]';
 
-  const scaleFactor = isMobile ? mobileScale : 1;
-  const scaledSizes = useMemo(
-    () => sizes.map(size => Math.max(10, size * scaleFactor)),
-    [sizes, scaleFactor]
-  );
-  const scaledInnerSizes = useMemo(
-    () => innerSizes.map(size => Math.max(6, size * scaleFactor)),
-    [innerSizes, scaleFactor]
-  );
-
-  const handleMove = useCallback(
-    e => {
-      const x = 'clientX' in e ? e.clientX : e.touches[0].clientX;
-      const y = 'clientY' in e ? e.clientY : e.touches[0].clientY;
-
-      blobsRef.current.forEach((el, i) => {
-        if (!el) return;
-        const isLead = i === 0;
-        gsap.to(el, {
-          x: x,
-          y: y,
-          xPercent: -50,
-          yPercent: -50,
-          duration: isLead ? fastDuration : slowDuration,
-          ease: isLead ? fastEase : slowEase
-        });
-      });
-    },
-    [fastDuration, slowDuration, fastEase, slowEase]
-  );
+/**
+ * A small dot with a trailing ring, alongside the native cursor.
+ * - over links and buttons the ring grows and turns coral
+ * - over [data-cursor="Label"] it fills and shows the label
+ * Mouse only; never rendered visible on touch or with reduced motion.
+ */
+export default function Cursor() {
+  const rootRef = useRef(null);
+  const dotRef = useRef(null);
+  const ringRef = useRef(null);
+  const labelRef = useRef(null);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia(`(max-width: ${mobileBreakpoint - 1}px)`);
-    const syncViewport = () => setIsMobile(mediaQuery.matches);
+    if (!hasFinePointer() || !motionAllowed()) return undefined;
 
-    syncViewport();
+    const root = rootRef.current;
+    const move = (el, duration) => {
+      const x = gsap.quickTo(el, 'x', { duration, ease: 'power3.out' });
+      const y = gsap.quickTo(el, 'y', { duration, ease: 'power3.out' });
+      return (px, py, jump) => {
+        x(px, jump ? px : undefined);
+        y(py, jump ? py : undefined);
+      };
+    };
+    const moveDot = move(dotRef.current, 0.08);
+    const moveRing = move(ringRef.current, 0.38);
 
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', syncViewport);
-    } else {
-      mediaQuery.addListener(syncViewport);
-    }
+    const onMove = (event) => {
+      if (event.pointerType === 'touch') return;
+      // First sighting: appear at the pointer instead of flying in from the corner.
+      const jump = root.dataset.visible !== 'true';
+      moveDot(event.clientX, event.clientY, jump);
+      moveRing(event.clientX, event.clientY, jump);
+      root.dataset.visible = 'true';
+    };
 
-    return () => {
-      if (mediaQuery.removeEventListener) {
-        mediaQuery.removeEventListener('change', syncViewport);
+    const onOver = (event) => {
+      const labelled = event.target.closest?.('[data-cursor]');
+      if (labelled) {
+        labelRef.current.textContent = labelled.dataset.cursor;
+        root.dataset.state = 'label';
       } else {
-        mediaQuery.removeListener(syncViewport);
-      }
-    };
-  }, [mobileBreakpoint]);
-
-  useEffect(() => {
-    const interactiveSelector = 'a, button, input, textarea, select, [role="button"], .btn-accent, .nav-card-link, .hero-cta__btn';
-
-    const shrink = () => {
-      blobsRef.current.forEach(el => {
-        if (!el) return;
-        gsap.to(el, {
-          scale: isMobile ? 0.35 : 0.45,
-          duration: 0.15,
-          ease: 'power2.out',
-          backgroundColor: '#8BC34A',
-          opacity: 0.9
-        });
-      });
-    };
-
-    const grow = () => {
-      blobsRef.current.forEach(el => {
-        if (!el) return;
-        gsap.to(el, {
-          scale: 1,
-          duration: 0.15,
-          ease: 'power2.out',
-          backgroundColor: fillColor
-        });
-      });
-    };
-
-    const onMouseOver = e => {
-      if (e.target.closest(interactiveSelector)) {
-        shrink();
+        root.dataset.state = event.target.closest?.(INTERACTIVE) ? 'link' : 'idle';
       }
     };
 
-    const onMouseOut = e => {
-      if (e.target.closest(interactiveSelector)) {
-        grow();
-      }
+    const onLeave = () => {
+      root.dataset.visible = 'false';
     };
 
-    window.addEventListener('mousemove', handleMove);
-    window.addEventListener('touchmove', handleMove, { passive: true });
-    window.addEventListener('mouseover', onMouseOver);
-    window.addEventListener('mouseout', onMouseOut);
-
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerover', onOver, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
     return () => {
-      window.removeEventListener('mousemove', handleMove);
-      window.removeEventListener('touchmove', handleMove);
-      window.removeEventListener('mouseover', onMouseOver);
-      window.removeEventListener('mouseout', onMouseOut);
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerover', onOver);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
     };
-  }, [handleMove, fillColor, isMobile]);
+  }, []);
 
   return (
     <div
-      ref={containerRef}
-      className="fixed inset-0 pointer-events-none"
-      style={{ zIndex }}
+      ref={rootRef}
+      data-visible="false"
+      data-state="idle"
+      aria-hidden="true"
+      className="group/cursor pointer-events-none fixed inset-0 z-150 opacity-0 transition-opacity duration-200 data-[visible=true]:opacity-100"
     >
-      {useFilter && (
-        <svg style={{ position: 'absolute', width: 0, height: 0, pointerEvents: 'none' }}>
-          <filter id={filterId} x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation={filterStdDeviation} />
-            <feColorMatrix in="blur" values={filterColorMatrixValues} />
-          </filter>
-        </svg>
-      )}
-
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden select-none cursor-default"
-        style={{ filter: useFilter ? `url(#${filterId})` : undefined }}
-      >
-        {Array.from({ length: trailCount }).map((_, i) => (
-          <div
-            key={i}
-            ref={el => (blobsRef.current[i] = el)}
-            className="absolute will-change-transform"
-            style={{
-              width: scaledSizes[i] ?? scaledSizes[scaledSizes.length - 1] ?? sizes[i],
-              height: scaledSizes[i] ?? scaledSizes[scaledSizes.length - 1] ?? sizes[i],
-              left: 0,
-              top: 0,
-              borderRadius: blobType === 'circle' ? '50%' : '0',
-              backgroundColor: fillColor,
-              opacity: opacities[i],
-              boxShadow: `${shadowOffsetX * scaleFactor}px ${shadowOffsetY * scaleFactor}px ${shadowBlur * scaleFactor}px 0 ${shadowColor}`
-            }}
-          >
-            <div
-              className="absolute"
-              style={{
-                width: scaledInnerSizes[i] ?? scaledInnerSizes[scaledInnerSizes.length - 1] ?? innerSizes[i],
-                height: scaledInnerSizes[i] ?? scaledInnerSizes[scaledInnerSizes.length - 1] ?? innerSizes[i],
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                backgroundColor: innerColor,
-                borderRadius: blobType === 'circle' ? '50%' : '0'
-              }}
-            />
-          </div>
-        ))}
+      <div ref={ringRef} className="absolute left-0 top-0">
+        <div className="absolute flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 scale-[0.42] items-center justify-center rounded-full border-2 border-(--color-accent)/70 transition-[transform,background-color,border-color] duration-300 ease-(--ease-default) group-data-[state=link]/cursor:scale-[0.62] group-data-[state=link]/cursor:border-(--color-coral) group-data-[state=link]/cursor:bg-(--color-coral)/15 group-data-[state=label]/cursor:scale-100 group-data-[state=label]/cursor:border-transparent group-data-[state=label]/cursor:bg-(--color-coral)">
+          <span
+            ref={labelRef}
+            className="text-xs font-bold text-[#12141D] opacity-0 transition-opacity duration-200 [font-family:var(--font-display)] group-data-[state=label]/cursor:opacity-100"
+          />
+        </div>
+      </div>
+      <div ref={dotRef} className="absolute left-0 top-0">
+        <div className="absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--color-accent) transition-transform duration-200 group-data-[state=label]/cursor:scale-0 group-data-[state=link]/cursor:scale-0" />
       </div>
     </div>
   );
