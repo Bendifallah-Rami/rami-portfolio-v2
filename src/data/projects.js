@@ -75,7 +75,6 @@ export const allProjects = [
       "/organizers-app/Screenshot%202026-04-20%20081235.png",
       "/organizers-app/Screenshot%202026-04-20%20081531.png",
       "/organizers-app/Screenshot%202026-04-20%20081227.png",
-      "/organizers-app/Screenshot%202026-04-20%20081139.png",
       "/organizers-app/Screenshot%202026-04-20%20081125.png",
       "/organizers-app/1772481112260.jpg",
       "/organizers-app/1772481111681.jpg",
