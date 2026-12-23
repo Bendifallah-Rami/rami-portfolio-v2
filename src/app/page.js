@@ -10,6 +10,7 @@ import Footer from "../components/sections/footer";
 import StaggeredMenu from "../components/ui/StaggeredMenu";
 import { links as navLinks, socialLinks } from "../data/navitems";
 import { pagesMeta, seoMetadata } from "../data/seo";
+import { getWorkshopPhotos } from "../data/workshopPhotos";
 
 export const metadata = {
   title: pagesMeta['/'].title,
@@ -57,7 +58,7 @@ export default function Home() {
         <Skills />
         <Services />
         <Projects />
-        <Training />
+        <Training photos={getWorkshopPhotos()} />
         <Contact />
       </main>
       <Footer />
