@@ -504,7 +504,7 @@ export default function StaggeredMenu({
           className="staggered-menu-header pointer-events-auto absolute top-0 left-0 z-20 flex w-full items-center justify-between bg-transparent px-5 py-2 sm:px-[2em]"
           aria-label="Main navigation header"
         >
-          <a href="#home" className="sm-logo flex select-none items-center gap-3" aria-label="Back to top">
+          <a href="#home" className="sm-logo flex select-none items-center gap-3 rounded-full bg-(--color-surface) sm:pr-5" aria-label="Back to top">
             <Image
               src={logoUrl || '/logo.png'}
               alt=""
@@ -520,7 +520,7 @@ export default function StaggeredMenu({
 
           <button
             ref={toggleBtnRef}
-            className="sm-toggle pointer-events-auto relative inline-flex cursor-pointer items-center gap-2 overflow-visible rounded-full border border-(--color-border) bg-(--color-surface)/60 px-4 py-2 text-sm font-semibold leading-none text-[#e9e9ef] shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-sm"
+            className="sm-toggle pointer-events-auto relative inline-flex cursor-pointer items-center gap-2 overflow-visible rounded-full border border-(--color-border) bg-(--color-surface) px-4 py-2 text-sm font-semibold leading-none text-[#e9e9ef]"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="staggered-menu-panel"
@@ -685,7 +685,7 @@ export default function StaggeredMenu({
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: transparent;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   cursor: pointer;
   color: var(--color-white);

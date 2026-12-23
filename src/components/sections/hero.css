@@ -1,0 +1,448 @@
+/* Two solid planes with identical content: navy ("what runs it") in the flow, lime ("what you
+   see") on top, clipped along a slanted seam. --seam goes 0 -> 100, --exit wipes lime away on
+   scroll. Both are registered so they can be animated. The planes keep their colours in both
+   themes. */
+@property --seam {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 60;
+}
+
+@property --exit {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.hero {
+  --navy: #12141D;
+  --lime: #BDFA5C;
+  --slant: 4%;
+  --x: calc((var(--seam) * (1 - var(--exit)) * 1.1 - 5 - var(--exit) * 3) * 1%);
+  --knob: 4rem;
+  position: relative;
+  overflow: hidden;
+  background: var(--navy);
+  font-family: var(--font-body);
+}
+
+.hero-plane[data-side='back'] {
+  color: #fff;
+}
+
+.hero-plane[data-side='front'] {
+  position: absolute;
+  inset: 0;
+  background: var(--lime);
+  color: var(--navy);
+  clip-path: polygon(0 0, calc(var(--x) + var(--slant)) 0, calc(var(--x) - var(--slant)) 100%, 0 100%);
+}
+
+.hero-seam {
+  position: absolute;
+  inset: 0;
+  background: var(--color-coral);
+  pointer-events: none;
+  clip-path: polygon(
+    calc(var(--x) + var(--slant) - 3px) 0,
+    calc(var(--x) + var(--slant) + 3px) 0,
+    calc(var(--x) - var(--slant) + 3px) 100%,
+    calc(var(--x) - var(--slant) - 3px) 100%
+  );
+}
+
+.hero-content {
+  display: flex;
+  min-height: min(100svh, 54rem);
+  max-width: 90rem;
+  margin-inline: auto;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+  padding: 5.75rem 1.5rem 6.75rem;
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: min(12.4vw, 5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.hero-plane[data-side='back'] .hero-accent {
+  color: var(--lime);
+}
+
+.hero-line {
+  display: block;
+  overflow: clip;
+  padding: 0.04em 0.06em 0.2em;
+  margin: -0.04em -0.06em -0.2em;
+}
+
+.hero-line > span {
+  display: inline-block;
+  transform-origin: left bottom;
+}
+
+.hero-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+.hero-lead {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.hero-plane[data-side='back'] .hero-lead {
+  color: #D3D5DB;
+}
+
+/* ── Actions: hovering or focusing one copy styles both, so the seam never splits a state ── */
+.hero-plane[data-side='front'] .btn-accent {
+  background: var(--navy);
+  color: #fff;
+}
+
+.hero-plane[data-side='back'] .btn-accent {
+  background: var(--lime);
+}
+
+.hero-link {
+  padding-block: 0.5rem;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 250ms ease;
+}
+
+.hero-link:is(:hover, :focus) {
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .hero:has([data-sync='work']:hover) .hero-link {
+    text-decoration-color: currentColor;
+  }
+
+  .hero:has([data-sync='talk']:hover) .btn-accent {
+    color: #12141D;
+  }
+
+  .hero:has([data-sync='talk']:hover) .btn-accent::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .hero:has([data-sync='order']:hover) .order-send:not([data-state], [aria-disabled='true']) {
+    background: var(--color-coral);
+    color: var(--navy);
+  }
+}
+
+.hero:has([data-sync='talk']:focus-visible) [data-sync='talk'],
+.hero:has([data-sync='work']:focus-visible) [data-sync='work'],
+.hero:has([data-sync='order']:focus-visible) [data-sync='order'] {
+  outline: 3px solid var(--color-coral);
+  outline-offset: 3px;
+}
+
+/* ── Order screen ── */
+.order {
+  --row: 3.25rem;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  padding: 0.5rem;
+}
+
+.order[data-side='front'] {
+  background: #fff;
+}
+
+.order[data-side='back'] {
+  background: #2A2D3E;
+}
+
+.order-row,
+.order-send {
+  display: flex;
+  width: 100%;
+  height: var(--row);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: 1rem;
+  border-radius: 1.25rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+.order-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+}
+
+.order-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.order code {
+  font-size: 0.75rem;
+  color: var(--lime);
+  transition: color 300ms ease;
+}
+
+.order[data-side='back'] .order-row .order-label {
+  color: #D3D5DB;
+  transition: color 300ms ease;
+}
+
+.order-send {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.order-send .order-label {
+  font-weight: inherit;
+}
+
+.order[data-side='front'] .order-send {
+  background: var(--navy);
+  color: #fff;
+}
+
+.order[data-side='back'] .order-send {
+  background: var(--navy);
+  color: #fff;
+}
+
+.hero:has([data-sync='order']:hover) .order-send code {
+  color: inherit;
+}
+
+/* The row being processed */
+.order[data-side='back'] [data-state='on'],
+.order[data-side='back'] .order-send[data-state='done'] {
+  background: var(--lime);
+  color: var(--navy);
+}
+
+.order[data-side='back'] [data-state='on'] :is(.order-label, code),
+.order[data-side='back'] .order-send[data-state='done'] :is(.order-label, code) {
+  color: var(--navy);
+}
+
+.order[data-side='front'] .order-send[data-state='done'] {
+  background: var(--color-coral);
+  color: var(--navy);
+}
+
+.order-stepper {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -0.375rem;
+  border-radius: 999px;
+  background: #EDEFF3;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-stepper > span {
+  width: 1.1rem;
+  text-align: center;
+}
+
+.order-stepper button {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.order-stepper button:disabled {
+  opacity: 0.35;
+}
+
+.order-stepper svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+@media (hover: hover) {
+  .order-stepper button:not(:disabled):hover {
+    background: var(--color-coral);
+  }
+}
+
+/* ── Seam handle, sitting on the seam near the bottom edge. At the extremes it stops short of
+      the floating buttons in the page corners. ── */
+.hero-handle {
+  position: absolute;
+  bottom: 1.5rem;
+  left: clamp(6.5rem, calc(var(--x) - var(--slant) * 0.85), calc(100% - 8rem));
+  opacity: calc(1 - var(--exit) * 2);
+  width: 0;
+  height: var(--knob);
+}
+
+.hero-knob {
+  position: absolute;
+  left: calc(var(--knob) / -2);
+  display: grid;
+  width: var(--knob);
+  height: var(--knob);
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-coral);
+  color: var(--navy);
+  touch-action: pan-y;
+  transition: scale 300ms var(--ease-default);
+}
+
+.hero .hero-knob {
+  cursor: ew-resize;
+}
+
+.hero-knob:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -7px;
+}
+
+.hero-knob:active {
+  scale: 0.92;
+}
+
+@media (hover: hover) {
+  .hero-knob:hover {
+    scale: 1.08;
+  }
+}
+
+.hero-side {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hero-side[data-side='front'] {
+  right: calc(var(--knob) / 2 + 0.75rem);
+  color: var(--navy);
+  opacity: calc((var(--seam) - 14) / 8);
+}
+
+.hero-side[data-side='back'] {
+  left: calc(var(--knob) / 2 + 0.75rem);
+  color: #fff;
+  opacity: calc((86 - var(--seam)) / 8);
+}
+
+@media (max-width: 359px) {
+  .order-row,
+  .order-send {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .order code {
+    font-size: 0.6875rem;
+  }
+}
+
+/* ── Wide screens: one line per plane of the headline, text beside the order ── */
+@media (min-width: 768px) {
+  .hero-content {
+    padding-inline: clamp(2rem, 6vw, 5.5rem);
+  }
+
+  .hero-title {
+    font-size: min(9vw, 8.6rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-content {
+    min-height: 100svh;
+    padding-top: clamp(5.25rem, 12svh, 8rem);
+  }
+
+  .hero-title {
+    font-size: min(9vw, 8.6rem, 21svh);
+  }
+
+  .hero-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 41rem);
+    align-items: end;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .hero-lead {
+    font-size: 1.0625rem;
+  }
+
+  .order {
+    --row: clamp(2.9rem, 7.6svh, 4.25rem);
+  }
+
+  .order-row,
+  .order-send {
+    padding-inline: 1.25rem;
+    font-size: 1.0625rem;
+  }
+
+  .order code {
+    font-size: 0.9375rem;
+  }
+}
+
+/* ── Entrance: the page opens on the code, the interface slides over most of it, then the
+      seam settles. Runs in CSS, so it does not wait for the app to load. ── */
+[data-motion='on'] .hero:not([data-live]) {
+  animation: hero-open 2200ms 350ms backwards;
+}
+
+[data-motion='on'] .hero-line > span {
+  animation: hero-line 1100ms var(--ease-default) var(--d) backwards;
+}
+
+[data-motion='on'] .hero-in {
+  animation: hero-in 900ms var(--ease-default) var(--d) backwards;
+}
+
+@keyframes hero-open {
+  0% {
+    --seam: -3;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  55% {
+    --seam: 92;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1);
+  }
+}
+
+@keyframes hero-line {
+  from { transform: translate3d(0, 112%, 0) rotate(4deg); }
+}
+
+@keyframes hero-in {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+}
