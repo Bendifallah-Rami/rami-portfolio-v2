@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { Database, Layers3, ServerCog } from 'lucide-react';
 import Button from '../../components/ui/Button';
+import { experienceStats } from '../../data/experience';
+import { allProjects } from '../../data/projects';
 import { services } from '../../data/services';
+import { trainingItems } from '../../data/training';
 import { workflow } from '../../data/workflow';
 import WhyChooseCarousel from './WhyChooseCarousel';
 import TechArsenalCarousel from '../../components/sections/TechArsenalCarousel';
@@ -25,6 +28,13 @@ export const metadata = {
     images: [seoMetadata.image],
   },
 };
+
+// Counted from what the site shows, so they stay true
+const facts = [
+  `${allProjects.length} Projects Built`,
+  `${experienceStats[0].value} ${experienceStats[0].label}`,
+  `${trainingItems.length} Trainings Taught`,
+];
 
 export default function ServicesPage() {
   return (
@@ -62,7 +72,7 @@ export default function ServicesPage() {
               results.
             </SectionHeading>
             <div className="flex flex-wrap gap-3 text-sm">
-              {['100+ Projects', 'Production Scale', '99.9% Uptime'].map((stat) => (
+              {facts.map((stat) => (
                 <span
                   key={stat}
                   className="inline-flex items-center gap-2 rounded-full bg-(--color-accent)/12 border border-(--color-accent)/30 px-4 py-2 text-(--color-accent)"
