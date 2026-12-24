@@ -17,11 +17,11 @@ export const workflow = [
   {
     step: 4,
     title: 'Testing & Optimization',
-    description: 'Thorough QA, performance tuning, and production preparation.'
+    description: 'Test everything, speed it up, and prepare it for real use.'
   },
   {
     step: 5,
     title: 'Deployment & Support',
-    description: 'Launch with confidence and provide handoff documentation.'
+    description: 'Put it online and hand over the documentation.'
   },
 ];
