@@ -3,7 +3,13 @@ export const seoMetadata = {
   description:
     'I design and build scalable web products with clean backend architecture, pragmatic engineering decisions, and user-focused interfaces. Portfolio showcasing projects, experience, and services.',
   url: 'https://rami-bendifallah.me',
-  image: '/image.png',
+  // Apps remember a shared picture by its address: give a new picture a new name
+  image: {
+    url: '/share-card.png',
+    width: 1200,
+    height: 630,
+    alt: 'Rami Bendifallah, full-stack developer focused on backend',
+  },
   author: 'Rami Bendifallah',
   locale: 'en_US',
 };
