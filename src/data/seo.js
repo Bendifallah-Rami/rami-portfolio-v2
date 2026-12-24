@@ -2,7 +2,7 @@ export const seoMetadata = {
   title: 'Rami Bendifallah - Backend-Focused Full-Stack Developer',
   description:
     'I design and build scalable web products with clean backend architecture, pragmatic engineering decisions, and user-focused interfaces. Portfolio showcasing projects, experience, and services.',
-  url: 'https://rami-portfolio.vercel.app',
+  url: 'https://rami-bendifallah.me',
   image: '/image.png',
   author: 'Rami Bendifallah',
   locale: 'en_US',

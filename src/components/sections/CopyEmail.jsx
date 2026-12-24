@@ -27,11 +27,11 @@ export default function CopyEmail({ email }) {
     <button
       type="button"
       onClick={copy}
-      className="inline-flex items-center justify-center gap-3 rounded-xl border border-(--color-border) px-5 py-3.5 text-sm font-semibold text-white transition-colors duration-300 hover:border-(--color-coral)"
+      className="mail-address"
     >
       {email}
-      <span key={String(copied)} className="swap-in inline-flex text-(--color-coral-text)">
-        <Icon className="h-4 w-4" aria-hidden="true" />
+      <span key={String(copied)} className="swap-in inline-flex">
+        <Icon aria-hidden="true" />
       </span>
       <span className="sr-only" aria-live="polite">
         {copied ? 'Copied' : 'Copy email address'}

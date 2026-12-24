@@ -10,6 +10,27 @@ export const contactContent = {
     label: 'Send Email',
     href: 'https://mail.google.com/mail/?view=cm&fs=1&to=nr_bendifallah@esi.dz&su=Hello%20from%20your%20portfolio&body=Hello%20Rami%2C%0AI%20came%20across%20your%20portfolio.%0A%0A%5BYour%20message%20here%5D',
   },
+  // Started letters, by reason for writing. Visitors finish them and send them from their own email.
+  letters: [
+    {
+      id: 'project',
+      label: 'A project',
+      subject: 'A project for you',
+      body: "Hi Rami,\n\nI'd like to build \nIt's for \nIt should be ready by \n\nCan we talk about it?",
+    },
+    {
+      id: 'internship',
+      label: 'An internship',
+      subject: 'An internship for you',
+      body: "Hi Rami,\n\nWe have an internship at \nYou would work on \nIt starts in \n\nAre you interested?",
+    },
+    {
+      id: 'hello',
+      label: 'Just hello',
+      subject: 'Hello from your portfolio',
+      body: 'Hi Rami,\n\nI came across your portfolio and ',
+    },
+  ],
   secondaryCta: {
     label: 'Browse My Work',
     href: '#projects',
