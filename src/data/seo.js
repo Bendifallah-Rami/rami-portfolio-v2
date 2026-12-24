@@ -25,9 +25,9 @@ export const pagesMeta = {
       'Backend development, full-stack web applications, database design, API development, and technical consulting services.',
   },
   '/training': {
-    title: 'Training & Education - Rami Bendifallah',
+    title: 'Training - Rami Bendifallah',
     description:
-      'Explore my training experience, certifications, and educational background in web development and software engineering.',
+      'The trainings I have helped teach at CSE events: Pascal, C, React, Next.js, Node.js, HTML, CSS, JavaScript and building websites with AI.',
   },
 };
 
