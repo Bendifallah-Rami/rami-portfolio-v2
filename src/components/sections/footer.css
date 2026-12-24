@@ -1,0 +1,184 @@
+/* Always navy, in both themes: the end of the page */
+.bye {
+  container-type: inline-size;
+  overflow: hidden;
+  background: #12141D;
+  color: #fff;
+  font-family: var(--font-body);
+}
+
+.bye p,
+.bye ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bye a {
+  color: inherit;
+}
+
+.bye-top,
+.bye-end {
+  --edge: max(clamp(1.25rem, 6cqw, 5.5rem), (100cqw - 79rem) / 2);
+}
+
+.bye-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2.5rem 4rem;
+  padding: clamp(3rem, 6cqw, 5rem) var(--edge) clamp(1.5rem, 3cqw, 2.5rem);
+}
+
+.bye-text {
+  max-width: 34rem;
+}
+
+.bye-text p:first-child {
+  margin-bottom: 0.75rem;
+  color: #BDFA5C;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3cqw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.bye-text p:last-child {
+  color: #B8B9BB;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.bye-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem clamp(2rem, 6cqw, 4.5rem);
+}
+
+.bye-links ul:first-child {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  column-gap: clamp(1.25rem, 3cqw, 2.5rem);
+}
+
+.bye-links ul:last-child {
+  color: #FF9B8A;
+}
+
+.bye-links a {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  white-space: nowrap;
+  transition: color 250ms ease;
+}
+
+.bye-links svg,
+.bye-end svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke-width: 2.75;
+}
+
+/* ── The name. Each letter sits in a still box, so it can jump without losing the pointer ── */
+.bye-name {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.22em;
+  font-family: var(--font-display);
+  font-size: 12.9cqw;
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  cursor: default;
+  user-select: none;
+}
+
+.bye-name > span > span {
+  display: block;
+  transition: translate 900ms cubic-bezier(0.3, 1.9, 0.5, 1), rotate 900ms cubic-bezier(0.3, 1.9, 0.5, 1), color 900ms ease;
+}
+
+.bye-name > span:is(:hover, :active) > span {
+  color: #BDFA5C;
+  translate: 0 -0.16em;
+  rotate: -5deg;
+  transition-duration: 160ms;
+}
+
+.bye-name > span:nth-child(even):is(:hover, :active) > span {
+  color: #FF9B8A;
+  rotate: 5deg;
+}
+
+[data-motion='on'] .bye-name:not([data-revealed]) {
+  opacity: 1;
+}
+
+[data-motion='on'] .bye-name[data-revealed] > span {
+  animation: bye-rise 900ms var(--ease-default) calc(var(--i) * 55ms) backwards;
+}
+
+[data-motion='on'] .bye-name:not([data-revealed]) > span {
+  opacity: 0;
+}
+
+@keyframes bye-rise {
+  from { opacity: 0; translate: 0 0.8em; }
+}
+
+/* The theme and game buttons float in the corners, so this row stays between them */
+.bye-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding: clamp(1.25rem, 3cqw, 2rem) max(var(--edge), 6rem) 1.5rem;
+  color: #B8B9BB;
+  font-size: 0.95rem;
+}
+
+.bye-end a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+  font-weight: 700;
+}
+
+.bye-end svg {
+  color: #FF9B8A;
+  transition: translate 300ms var(--ease-default);
+}
+
+@media (hover: hover) {
+  .bye-links a:hover {
+    color: #BDFA5C;
+  }
+
+  .bye-end a:hover svg {
+    translate: 0 -0.25rem;
+  }
+}
+
+.bye a:focus-visible {
+  outline: 3px solid #BDFA5C;
+  outline-offset: 3px;
+}
+
+@media (max-width: 599px) {
+  .bye-end {
+    flex-direction: column;
+    text-align: center;
+  }
+}

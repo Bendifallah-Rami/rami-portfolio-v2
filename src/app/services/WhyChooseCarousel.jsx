@@ -9,7 +9,7 @@ const whyChooseMe = [
   {
     title: 'Performance at Scale',
     description: 'Optimized architectures and efficient database queries ensure your application stays fast, even as user load increases. I focus on reducing latency and maximizing throughput without compromising reliability.',
-    highlight: '40% faster to market'
+    highlight: 'Fast under load'
   },
   {
     title: 'Enterprise-Grade Security',
@@ -23,7 +23,7 @@ const whyChooseMe = [
   },
   {
     title: 'Reliability & Resilience',
-    description: 'Systems built to handle real-world edge cases, traffic spikes, and failures gracefully. Includes monitoring, logging, and recovery mechanisms to ensure 99.9% uptime and seamless user experience.',
+    description: 'Systems built to handle real-world edge cases, traffic spikes, and failures gracefully. Includes monitoring, logging, and recovery mechanisms to keep your product available.',
     highlight: 'Battle-tested patterns'
   },
   {

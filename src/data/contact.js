@@ -38,7 +38,7 @@ export const contactContent = {
   highlights: [
     {
       label: 'Typical reply',
-      value: '< 24 hours',
+      value: '< 2 hours',
     },
     {
       label: 'Based in',
