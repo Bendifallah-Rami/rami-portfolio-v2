@@ -11,7 +11,7 @@ export const allProjects = [
   {
     id: 1,
     title: "ESI FLOW",
-    description: "web app for managing technical issues in academic environments.",
+    description: "Web app for managing technical issues in academic environments.",
     tech: ["next", "tailwind", "LocalStorage", "express", "postgresql"],
     images: [
       "/esiflow/esiflow.png",
@@ -72,8 +72,6 @@ export const allProjects = [
       "/organizers-app/period-phone.png",
       "/organizers-app/Screenshot%202026-04-20%20081309.png",
       "/organizers-app/Screenshot%202026-04-20%20081248.png",
-      "/organizers-app/Screenshot%202026-04-20%20081235.png",
-      "/organizers-app/Screenshot%202026-04-20%20081531.png",
       "/organizers-app/Screenshot%202026-04-20%20081227.png",
       "/organizers-app/tasks-desktop.png",
       "/organizers-app/1772481112260.jpg",
@@ -224,7 +222,6 @@ export const allProjects = [
     images: [
       "/aluminate/Gemini_Generated_Image_jjo53yjjo53yjjo5%20(1).png",
       "/aluminate/Screenshot%202026-04-20%20164100.png",
-      "/aluminate/Screenshot%202026-04-20%20164139.png",
       "/aluminate/Screenshot%202026-04-20%20164114.png",
       "/aluminate/Screenshot%202026-04-20%20164127.png",
       "/aluminate/Screenshot%202026-04-20%20164205.png",
@@ -363,10 +360,9 @@ export const allProjects = [
   },
   {
     id: 15,
-    title: "Quote APP",
+    title: "Quote App",
     description: "Quote App delivers random inspirational quotes made by users.",
     tech: ["HTML", "CSS", "JavaScript","express","mongodb","ejs",],
-    imageUrl: "/Card - Element-desktop.png",
     demoUrl: "#",
     codeUrl: "https://github.com/midoriar/Quote.app",
     detailedDescription:
@@ -411,8 +407,6 @@ export const allProjects = [
       "/rihla-trip/Screenshot%202026-09-24%20101010.png",
       "/rihla-trip/Screenshot%202026-09-24%20101215.png",
       "/rihla-trip/Screenshot%202026-09-24%20101226.png",
-      "/rihla-trip/Screenshot%202026-09-24%20101240.png",
-      "/rihla-trip/Screenshot%202026-09-24%20101250.png",
       "/rihla-trip/Screenshot%202026-09-24%20101302.png",
     ],
     imageUrl: "/rihla-trip/mockup.jfif",

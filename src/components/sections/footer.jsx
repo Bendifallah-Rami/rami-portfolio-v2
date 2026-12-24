@@ -47,7 +47,7 @@ export default function Footer() {
 
       <div className="bye-end">
         <p>© {new Date().getFullYear()} Rami Bendifallah. Made in Algeria.</p>
-        <a href="#home">
+        <a href="#top">
           Back to top
           <ArrowUp aria-hidden="true" />
         </a>
