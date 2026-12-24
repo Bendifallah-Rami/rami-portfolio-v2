@@ -22,7 +22,7 @@ export const pagesMeta = {
   '/services': {
     title: 'Services - Rami Bendifallah',
     description:
-      'Backend development, full-stack web applications, database design, API development, and technical consulting services.',
+      'API engineering, database design and full-stack delivery. Tick what you need, see projects that already work, and write to me.',
   },
   '/training': {
     title: 'Training - Rami Bendifallah',
