@@ -37,8 +37,6 @@ const siteUrl = /^https?:\/\//.test(rawSiteUrl)
   ? rawSiteUrl
   : `https://${rawSiteUrl}`
 
-const socialPreviewImageUrl = new URL(seoMetadata.image, siteUrl).toString()
-
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: seoMetadata.title,
@@ -52,20 +50,11 @@ export const metadata = {
     url: siteUrl,
     title: seoMetadata.title,
     description: seoMetadata.description,
-    images: [
-      {
-        url: socialPreviewImageUrl,
-        width: 1200,
-        height: 630,
-        alt: seoMetadata.title,
-      },
-    ],
+    images: [seoMetadata.image],
   },
+  // Title, text and picture follow each page's openGraph
   twitter: {
     card: 'summary_large_image',
-    title: seoMetadata.title,
-    description: seoMetadata.description,
-    images: [socialPreviewImageUrl],
   },
   authors: [{ name: seoMetadata.author }],
   creator: seoMetadata.author,
