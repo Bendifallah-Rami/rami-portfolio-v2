@@ -1,0 +1,270 @@
+/* A full-width coral block: the invitation on the left, the envelope on the right */
+.mail {
+  container-type: inline-size;
+  background: var(--color-coral);
+  color: #12141D;
+  font-family: var(--font-body);
+}
+
+.mail-inner {
+  --edge: max(clamp(1.25rem, 6cqw, 5.5rem), (100cqw - 79rem) / 2);
+  display: grid;
+  gap: 3rem;
+  padding: clamp(3.5rem, 7cqw, 6rem) var(--edge);
+}
+
+.mail-intro {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.mail-intro :is(h2, h2 span, div > p) {
+  color: #12141D;
+}
+
+.mail-intro div > p {
+  max-width: 42ch;
+  font-weight: 500;
+}
+
+.mail-reach {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.mail-address {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 4px solid #12141D;
+  padding-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 5.4cqw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.mail-address svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  stroke-width: 2.5;
+}
+
+.mail-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mail-social a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.85rem;
+  padding: 0 1rem;
+  background: color-mix(in srgb, #12141D 11%, transparent);
+  color: #12141D;
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: background-color 250ms ease, color 250ms ease;
+}
+
+.mail-social svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.mail-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 0;
+}
+
+.mail-facts dt {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.mail-facts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Envelope: its back, the letter, then the pocket in front ── */
+.letter {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 0 0 1.75rem 1.75rem;
+  padding: 0 clamp(0.75rem, 3cqw, 2rem);
+}
+
+.letter::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 17rem;
+  border-radius: 1.75rem;
+  background: #12141D;
+}
+
+.letter-paper {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-radius: 1.25rem 1.25rem 0 0;
+  padding: clamp(1rem, 2cqw, 1.5rem) clamp(1rem, 2cqw, 1.5rem) 4.5rem;
+  background: #fff;
+}
+
+[data-motion='on'] .letter-paper {
+  transition: translate 1000ms cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+[data-motion='on'] [data-reveal='letter']:not([data-revealed]) {
+  opacity: 1;
+}
+
+[data-motion='on'] [data-reveal='letter']:not([data-revealed]) .letter-paper {
+  translate: 0 75%;
+}
+
+[data-motion='on'] .letter[data-sending='true'] .letter-paper {
+  translate: 0 75%;
+  transition: translate 700ms cubic-bezier(0.65, 0, 0.15, 1);
+}
+
+.letter-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.letter-topics button {
+  min-height: 2.5rem;
+  border-radius: 0.75rem;
+  padding: 0 0.9rem;
+  background: #EDEFF3;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 800;
+  transition: background-color 250ms ease, color 250ms ease;
+}
+
+.letter-topics button[aria-pressed='true'] {
+  background: #12141D;
+  color: #fff;
+}
+
+.letter textarea {
+  width: 100%;
+  resize: none;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #12141D;
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.letter-pocket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -4rem calc(-1 * clamp(0.75rem, 3cqw, 2rem)) 0;
+  padding: 6rem 1.25rem 1.5rem;
+  background: #2A2D3E;
+  clip-path: polygon(0 0, 50% 4rem, 100% 0, 100% 100%, 0 100%);
+  color: #fff;
+}
+
+.letter-send {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.letter-send a {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 1rem;
+  padding: 0 1.4rem;
+  background: #12141D;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  transition: background-color 250ms ease, color 250ms ease, scale 200ms var(--ease-default);
+}
+
+.letter-send a:first-child {
+  background: #BDFA5C;
+  color: #12141D;
+}
+
+.letter-send a:active {
+  scale: 0.96;
+}
+
+.letter-send svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.letter-pocket p {
+  margin: 0;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .mail-social a:hover {
+    background: #12141D;
+    color: #fff;
+  }
+
+  .letter-topics button[aria-pressed='false']:hover {
+    background: var(--color-coral);
+  }
+
+  .letter-send a:hover {
+    background: #fff;
+    color: #12141D;
+  }
+}
+
+.mail :is(a, button, textarea):focus-visible {
+  outline: 3px solid #12141D;
+  outline-offset: 3px;
+}
+
+.mail .letter-send a:focus-visible {
+  outline-color: #fff;
+}
+
+@media (min-width: 960px) {
+  .mail-inner {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: clamp(2.5rem, 5cqw, 5rem);
+  }
+}
