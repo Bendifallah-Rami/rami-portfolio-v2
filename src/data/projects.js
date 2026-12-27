@@ -22,7 +22,7 @@ export const allProjects = [
       "/talabia/orders-phone.png",
     ],
     imageUrl: "/talabia/cover.png",
-    demoUrl: "#",
+    demoUrl: "https://talabia-rouge.vercel.app",
     codeUrl: "#",
     detailedDescription:
       "Algerian shops that sell on Instagram and Facebook receive orders as free text. In Talabia, the seller pastes the message, the AI proposes the order, and the seller checks and confirms it. The app rejects anything the AI invents: every value must come from words in the message, prices come only from the catalogue, and a missing field stays empty. On 60 invented messages, 99.1% of the fields were right and none was invented. It has not been measured on real messages yet.",
