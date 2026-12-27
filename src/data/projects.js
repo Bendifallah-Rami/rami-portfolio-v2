@@ -9,6 +9,53 @@ export const getPrimaryProjectImage = (project) =>
 
 export const allProjects = [
   {
+    id: 20,
+    title: "Talabia",
+    description: "Turns a customer's Instagram message in Darija, French or Arabic into an order ready to check.",
+    tech: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle ORM", "Gemini API", "Better Auth", "Tailwind", "Playwright"],
+    images: [
+      "/talabia/cover.png",
+      "/talabia/paste.png",
+      "/talabia/review.png",
+      "/talabia/review-arabic-phone.png",
+      "/talabia/orders.png",
+      "/talabia/orders-phone.png",
+    ],
+    imageUrl: "/talabia/cover.png",
+    demoUrl: "#",
+    codeUrl: "#",
+    detailedDescription:
+      "Algerian shops that sell on Instagram and Facebook receive orders as free text. In Talabia, the seller pastes the message, the AI proposes the order, and the seller checks and confirms it. The app rejects anything the AI invents: every value must come from words in the message, prices come only from the catalogue, and a missing field stays empty. On 60 invented messages, 99.1% of the fields were right and none was invented. It has not been measured on real messages yet.",
+    features: [
+      "Reads Darija, French and Arabic, and highlights the words it used",
+      "Marks each field as found, assumed, unclear or missing, and writes the reply that asks for the rest",
+      "Stock stays correct when several orders are confirmed at once",
+      "Order link that customers fill themselves, and that the shop can turn off",
+      "Phone-first screens in French and Arabic, right to left included",
+      "364 unit tests and 17 browser tests, run on each push",
+    ],
+  },
+  {
+    id: 21,
+    title: "Bawaba",
+    description: "A multi-tenant AI gateway in Go: one API in front of the models, with budgets, caching and automatic failover.",
+    tech: ["Go", "PostgreSQL", "Redis", "Prometheus", "Docker", "GitHub Actions"],
+    images: ["/bawaba/dashboard.png", "/bawaba/request-flow.png", "/bawaba/model-switch.png"],
+    imageUrl: "/bawaba/dashboard.png",
+    demoUrl: "#",
+    codeUrl: "https://github.com/Bendifallah-Rami/bawaba",
+    detailedDescription:
+      "Applications call one OpenAI-compatible API, and Bawaba handles API keys, budgets, rate limits, caching, provider failures and usage tracking. Before each call it reserves the highest possible cost in one atomic step, then gives back the difference, so parallel requests can't spend the same money twice. In a test on one PC with a fake model, it carried 500 streams at the same time without a failure and added 1 to 2 ms with one client. The dashboard in the picture shows sample data.",
+    features: [
+      "Streams answers word by word, and stops the model when the client leaves",
+      "Monthly budgets that hold under parallel requests",
+      "Switches to the next model before the first word, with a circuit breaker",
+      "Cache per tenant: identical requests are paid once",
+      "Dashboard for usage, budgets and API keys",
+      "Failure tests that cut Redis and the models in the middle of a request",
+    ],
+  },
+  {
     id: 1,
     title: "ESI FLOW",
     description: "Web app for managing technical issues in academic environments.",
