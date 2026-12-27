@@ -5,9 +5,9 @@ import { allProjects, getProjectImages } from './projects';
 export const kinds = ['Apps', 'Websites', 'Backend', 'AI & games'];
 
 const kindOf = {
-  1: 'Apps', 2: 'Apps', 3: 'Apps', 7: 'Apps', 15: 'Apps', 19: 'Apps',
+  1: 'Apps', 2: 'Apps', 3: 'Apps', 7: 'Apps', 15: 'Apps', 19: 'Apps', 20: 'Apps',
   4: 'Websites', 5: 'Websites', 6: 'Websites', 8: 'Websites', 9: 'Websites', 10: 'Websites', 11: 'Websites', 13: 'Websites',
-  12: 'Backend', 14: 'Backend', 16: 'Backend',
+  12: 'Backend', 14: 'Backend', 16: 'Backend', 21: 'Backend',
   17: 'AI & games', 18: 'AI & games',
 };
 
